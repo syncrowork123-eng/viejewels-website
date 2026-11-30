@@ -4051,77 +4051,114 @@ const PM_CLOSE = {
  "nose pin":["A small, bright detail made for everyday elegance."]
 };
 function pmSeed(){ const s=String(pmEl("f-sku")?.value||"")+"|"+String((productJewelCats[0]||{}).jewel_type||""); let h=0; for(const ch of s) h=(h*31+ch.charCodeAt(0))>>>0; return h; }
-// ── Style lore: distinguishing fact + several real-world stories per style ──
+// ── Style lore: distinguishing fact + real-world stories per style, gathered from around the world ──
+// Stories come from many cultures and continents (Europe, Asia, Africa, the Americas, Oceania), not one region.
 // The SKU picks which story a product gets; "↻ Another story" cycles to the next one.
 const PM_LORE = [
  {id:"Solitaire", k:/solitaire|single/, fact:"One stone, all the focus", stories:[
   "For centuries sailors crossed open oceans steering by a single fixed light, the Pole Star. This design follows the same idea: one stone, set to hold all the attention.",
-  "In 1477 Archduke Maximilian of Austria gave Mary of Burgundy a ring set with a single diamond, one of the earliest recorded diamond engagement rings. This design keeps that quiet idea: one stone, nothing to compete with it.",
+  "Rome's Pantheon, completed around 126 AD, is lit by one round opening at the top of its dome, and that single beam of light travels across the whole interior through the day. This design gives one stone the same role.",
+  "In 1477 Archduke Maximilian of Austria gave Mary of Burgundy a ring set with diamonds in the shape of an M, one of the earliest recorded diamond engagement rings. This design keeps that spirit: a diamond chosen to say one thing clearly.",
   "Famous diamonds such as the Hope and the Koh-i-Noor are remembered as single stones, each with its own name and history. This design gives one stone that same stage."]},
  {id:"Halo", k:/halo/, fact:"Centre stone ringed by light", stories:[
   "During a total solar eclipse the moon covers the sun, and a blazing ring of light called the corona appears around it. This design holds that ring of light around its centre stone.",
-  "When Galileo turned his telescope on Saturn in 1610, he saw strange shapes on either side of the planet. Later astronomers understood it was a ring of light circling it. This design gives its centre stone the same bright ring.",
+  "In 1610 Galileo turned his telescope on Saturn and saw odd shapes on either side of it; in 1655 Christiaan Huygens worked out that they were a ring. This design gives its centre stone the same bright ring.",
+  "Hagia Sophia in Istanbul, completed in 537, has a ring of windows at the base of its great dome, so the dome seems to float on light. This design rings its centre stone with light in the same way.",
   "In Byzantine icons, artists painted a gold circle behind a sacred figure to show light shining from within. This design does the same for its centre stone."]},
  {id:"Eternity / Band", k:/eternity|band|channel/, fact:"Unbroken line of stones", stories:[
   "In the Book of Kells, made by Irish monks around the year 800, knotwork lines loop endlessly with no beginning and no end. This design carries that idea in an unbroken line of stones.",
-  "The ouroboros, a serpent circling to bite its own tail, appears in Egyptian art more than 3,000 years ago as a symbol of endless renewal. This design is a circle of stones with no start and no finish."]},
+  "The ouroboros, a serpent circling to bite its own tail, appears in Egyptian art more than 3,000 years ago as a symbol of endless renewal. This design is a circle of stones with no start and no finish.",
+  "The Greek key, or meander, is a border of lines that turn and continue without a break, seen on ancient Greek pottery and temples and named after the winding Maeander river in what is now Turkey. This design runs in the same unbroken way."]},
  {id:"Pavé / Cluster", k:/pav[eé]|micro|cluster/, fact:"Mosaic of tiny set stones", stories:[
   "In 6th-century Ravenna, artisans covered the walls of San Vitale with thousands of tiny glass tesserae, so the whole surface shimmers as you move. This design does the same in stone, with small stones set so close they read as one glowing surface.",
   "In the 14th century, craftsmen of the Alhambra in Granada covered walls with tiny interlocking tiles that change with the light. This design is built the same way, from many small pieces that shine as one.",
+  "In Fez, Morocco, craftsmen have cut glazed tiles called zellige into tiny pieces and fitted them into patterns for centuries, as in the 14th-century Bou Inania Madrasa. This design is set the same way, piece by piece.",
   "On a clear night the Milky Way looks like one glowing band, though it is made of countless tiny stars. This design is set with many small stones that read the same way."]},
  {id:"Floral", k:/flower|floral|blossom|bloom|petal|rose|lotus/, fact:"Petals opening around the centre", stories:[
-  "Delhi's Lotus Temple, completed in 1986, rises as 27 white marble petals folded into a half-opened bloom. This design borrows that gesture, with petals opening around the centre.",
+  "For over a thousand years people in Japan have gathered each spring for hanami, to watch cherry blossoms that last only days. This design keeps a blossom in full bloom.",
+  "Claude Monet spent the last decades of his life painting the water lily pond he made at Giverny in France, catching how the blossoms change with the light. This design holds a flower in the same shifting light.",
   "At the Taj Mahal, craftsmen inlaid white marble with tiny gemstone flowers, so blossoms seem to grow out of the stone. This design carries that spirit in a flower made of stones.",
-  "For over a thousand years people in Japan have gathered each spring for hanami, to watch cherry blossoms that last only days. This design keeps a blossom in full bloom."]},
+  "Delhi's Lotus Temple, completed in 1986, rises as 27 white marble petals folded into a half-opened bloom. This design borrows that gesture, with petals opening around the centre."]},
  {id:"Leaf / Vine", k:/leaf|vine|branch|nature/, fact:"Leaf-vein lines in stone", stories:[
-  "Tradition holds that Siddhartha sat beneath a peepal tree at Bodh Gaya until he attained enlightenment, and its heart-shaped leaf has been honoured ever since. This design traces the flowing veins of such a leaf.",
-  "Ancient Greek stonecarvers decorated the tops of Corinthian columns with the curling acanthus leaf. This design takes that leaf from the column and sets it in stone."]},
+  "Ancient Greek stonecarvers decorated the tops of Corinthian columns with the curling acanthus leaf. This design takes that leaf from the column and sets it in stone.",
+  "Antoni Gaudi designed the columns of the Sagrada Familia in Barcelona to branch like trees, with leaves and vines carved into the stone. This design brings that living line to jewellery.",
+  "Tradition holds that Siddhartha sat beneath a peepal tree at Bodh Gaya until he attained enlightenment, and its heart-shaped leaf has been honoured ever since. This design traces the flowing veins of such a leaf."]},
  {id:"Three-stone", k:/three.?stone|trilogy|trinity/, fact:"Three stones: past, present, future", stories:[
-  "The Arch of Constantine in Rome, dedicated in 315 AD, opens through three passages, each marking a stage of a victory procession. This design echoes it with three stones side by side for past, present and future.",
+  "The three great pyramids of Giza, built for Khufu, Khafre and Menkaure about 4,500 years ago, stand side by side and have outlasted every empire since. This design sets three stones in the same quiet balance.",
   "The Pont du Gard in southern France, built by Roman engineers around the 1st century AD, carries three tiers of arches and still stands. This design gives three stones the same balance."]},
  {id:"Hoop / Circle", k:/hoop|huggie|loop|circle/, fact:"One continuous circle", stories:[
   "At Stonehenge, a ring of standing stones was raised to catch the midsummer sunrise. This design is a circle built to catch the light in the same way.",
+  "In Fujian, China, Hakka families built round earthen houses called tulou, where a whole clan lived around one shared courtyard. This design is a circle that holds everything together.",
   "The Konark Sun Temple in Odisha, built in the 13th century, is carved with 24 giant stone wheels that also work as sundials. This design is a wheel of light, shaped to be worn."]},
- {id:"Chandelier / Drop", k:/chandelier|drop|dangle|teardrop/, fact:"Cascading tiers that sway", stories:[
+ {id:"Chandelier / Drop", k:/chandelier|drop|dangle|teardrop|pear/, fact:"Cascading tiers that sway", stories:[
   "The Hall of Mirrors at Versailles holds 357 mirrors, and candlelit chandeliers multiplied their light across the room. This design is built on that idea, with tiers that catch the light and move as you do.",
-  "Since the 1700s, glassmakers on the island of Murano in Venice have made chandeliers that scatter candlelight in every direction. This design brings that fall of light to the ear."]},
+  "Since the 1700s, glassmakers on the island of Murano in Venice have made chandeliers that scatter candlelight in every direction. This design brings that fall of light to the ear.",
+  "Rome's Trevi Fountain, completed in 1762, lets water fall in tiers over carved stone, and every drop catches the light. This design falls and sparkles in the same way."]},
  {id:"Stud", k:/stud|tops/, fact:"A single point of starlight", stories:[
-  "In 1734 Maharaja Sawai Jai Singh II built Jantar Mantar in Jaipur to chart the stars with giant stone instruments. This design is a small, exact point of light, like a star in that night sky.",
-  "Many cultures have marked the year by the rise of the Pleiades, a tiny star cluster known as Matariki to the Māori and Subaru in Japan. This design is one small, bright star of its own."]},
+  "Polynesian navigators crossed thousands of kilometres of open Pacific Ocean guided by the rising and setting points of stars. This design is one small, exact point of light, like a navigator's star.",
+  "Many cultures have marked the year by the rise of the Pleiades, a tiny star cluster known as Matariki to the Maori and Subaru in Japan. This design is one small, bright star of its own.",
+  "In 1734 Maharaja Sawai Jai Singh II built Jantar Mantar in Jaipur to chart the stars with giant stone instruments. This design is a small, exact point of light, like a star in that night sky."]},
  {id:"Cuff / Kada / Open", k:/cuff|kada|open/, fact:"Bold open sculpted curve", stories:[
   "Bernini's colonnade at St. Peter's Square, finished in 1667, sweeps out in two curved arms meant to embrace everyone who enters. This design has the same open curve, bold yet welcoming.",
+  "The Gateway Arch in St. Louis, completed in 1965, is a single stainless-steel curve rising 630 feet. This design keeps that clean, confident sweep.",
   "Mumbai's Gateway of India, finished in 1924, is one great arch opening toward the sea. This design keeps that open, confident shape."]},
  {id:"Tennis / Line", k:/tennis|line/, fact:"One flowing row of stones", stories:[
   "Paris built the Pont Alexandre III for the 1900 Exposition and lined it with ornate lamps in one even row across the Seine. This design follows that rhythm, with each stone matched to the next.",
+  "At Fushimi Inari in Kyoto, thousands of vermilion torii gates stand in an unbroken row up the mountain path. This design has the same steady rhythm, one stone after another.",
   "At night, the lights along Mumbai's Marine Drive curve around the bay in one glowing line, which is why people call it the Queen's Necklace. This design draws the same line in stones."]},
  {id:"Heart", k:/heart/, fact:"Softly curved heart motif", stories:[
-  "In 1632 Emperor Shah Jahan began building the Taj Mahal for his wife Mumtaz Mahal, and it still stands as one of history's great declarations of love. This design carries the same sentiment in a small, wearable form."]}
+  "The Claddagh ring, first made in the Irish fishing village of Claddagh near Galway in the 1600s, shows a heart held by two hands under a crown, for love, friendship and loyalty. This design carries the same heart in a new form.",
+  "In 1632 Emperor Shah Jahan began building the Taj Mahal for his wife Mumtaz Mahal, and it still stands as one of history's great declarations of love. This design carries the same sentiment in a small, wearable form."]},
+ {id:"Infinity", k:/infinity|figure.?8|mobius|m[oö]bius/, fact:"Loop with no end", stories:[
+  "The infinity symbol was first used in mathematics by the English mathematician John Wallis in 1655, and it has meant without end ever since. This design is that loop, made to be worn.",
+  "In 1858 the German mathematicians Mobius and Listing each described a strip with a single continuous side and no edge to end on. This design has the same unbroken turn."]},
+ {id:"Evil eye", k:/evil|\beye\b|nazar|hamsa/, fact:"Protective eye charm", stories:[
+  "For thousands of years, from Turkey to Greece and beyond, people have worn blue eye charms, called nazar in Turkey, to turn away a harmful glance. This design carries that watchful charm.",
+  "Ancient Egyptians wore the Eye of Horus as a charm for protection and good health. This design keeps that old idea of an eye that watches over the wearer."]},
+ {id:"Butterfly", k:/butterfl/, fact:"Open-winged butterfly motif", stories:[
+  "Each autumn, monarch butterflies from North America fly thousands of kilometres to the same mountain forests in central Mexico. This design holds a butterfly mid-flight.",
+  "In ancient Greek the word psyche meant both butterfly and soul, a symbol of change. This design keeps that delicate idea."]},
+ {id:"Star / Celestial", k:/star|moon|crescent|sun|celestial|cosmic/, fact:"Celestial motif of stars and light", stories:[
+  "The Nebra Sky Disc, made in Germany about 3,600 years ago, is one of the oldest known pictures of the sky, showing the sun, moon and stars in bronze and gold. This design carries that same wish to wear the heavens.",
+  "About 4,300 years ago, the burial chamber of the Pyramid of Unas in Egypt was carved and painted with a ceiling of stars. This design brings that night sky down to the wearer."]},
+ {id:"Knot / Twist", k:/knot|bow|twist|braid|rope|ribbon/, fact:"Interlaced knot design", stories:[
+  "Roman brides wore a girdle tied in a Hercules knot, which only the husband was meant to untie, as a sign of a bond that holds. This design is a knot with the same meaning.",
+  "In China, decorative knots have been tied for centuries as symbols of luck and lasting bonds. This design is a knot made to be kept."]},
+ {id:"Wing / Feather", k:/wing|feather|angel/, fact:"Swept-wing feather lines", stories:[
+  "The Winged Victory of Samothrace, carved in Greece around 190 BC and now in the Louvre, shows a goddess landing on a ship's prow, wings still sweeping. This design keeps that rush of movement."]}
 ];
 const PM_LORE_TYPE = [
  {id:"Earrings", k:/^earring/, fact:"Light, face-framing sparkle", stories:[
-  "Jaipur's Hawa Mahal, built in 1799, has 953 small windows that catch the breeze and let light play across its pink facade. These earrings catch the light the same way, with a small, bright point of it near the face.",
-  "At dawn, dewdrops strung on a spider's web catch the first light, each one a small bright point. These earrings are made in that spirit."]},
+  "At dawn, dewdrops strung on a spider's web catch the first light, each one a small bright point. These earrings are made in that spirit.",
+  "The stained glass of Chartres Cathedral, made in the 13th century, fills the stone interior with moving points of coloured light. These earrings bring a small point of that light to the face.",
+  "Jaipur's Hawa Mahal, built in 1799, has 953 small windows that catch the breeze and let light play across its pink facade. These earrings catch the light the same way, with a small, bright point of it near the face."]},
  {id:"Ring", k:/^ring/, fact:"Circle built to catch light", stories:[
   "The great rose window of Notre-Dame de Paris, finished in the 13th century, turns plain daylight into a wheel of colour. This design is a circle made to do the same on the hand.",
+  "In ancient Egypt the circle stood for eternity, and rings were worn as seals of identity. This design keeps that old, simple form.",
   "The Konark Sun Temple in Odisha is carved with giant stone wheels that also work as sundials. This ring is a small wheel of light, made to be worn."]},
  {id:"Pendant", k:/^pendant/, fact:"Single suspended point of light", stories:[
   "For centuries sailors steered by one fixed star, the Pole Star. This pendant is a single point of light, meant to rest close to the heart.",
+  "Ancient Egyptians wore scarab pendants as charms of protection and renewal. This pendant is worn close in the same spirit.",
   "A dewdrop resting at the tip of a leaf holds the whole morning in one small bead. This pendant is made in that spirit."]},
  {id:"Necklace", k:/^necklace/, fact:"Soft arc of light", stories:[
   "The Rialto Bridge in Venice, rebuilt in stone in 1591, rises in one graceful arch over the Grand Canal. This necklace follows a similar arc at the neckline.",
+  "The Golden Gate Bridge, opened in 1937, hangs from two great cables that fall in one smooth arc between its towers. This necklace follows the same curve at the neckline.",
   "At night, the lights along Mumbai's Marine Drive curve around the bay and earned it the name Queen's Necklace. This necklace is that curve, made to be worn."]},
  {id:"Bangle / Bracelet", k:/^bangle|^bracelet/, fact:"Unbroken circle on the wrist", stories:[
+  "Rome's Colosseum, opened in 80 AD, is a closed ring of arches, each one echoing the last. This piece repeats its curve all the way around the wrist.",
   "Bernini's colonnade at St. Peter's Square sweeps out in two curved arms. This piece has the same smooth curve, shaped to move with the wrist.",
   "Stonehenge is a ring of stones raised to catch the midsummer sunrise. This piece is a ring of light, made for the wrist."]},
  {id:"Chain", k:/^chain/, fact:"Fine, fluid line of links", stories:[
-  "A river delta splits into many fine channels that still flow as one. This chain does the same, with links that move into each other without a break."]},
+  "A river delta splits into many fine channels that still flow as one. This chain does the same, with links that move into each other without a break.",
+  "Gold chains of fine, tightly linked loops have been found in tombs thousands of years old, from Egypt to Mesopotamia. This chain continues that old craft."]},
  {id:"Nose pin", k:/^nose/, fact:"Tiny, bright detail", stories:[
+  "On a clear night a single star can outshine everything around it. This piece is a small star of that kind.",
   "Jaipur's Hawa Mahal is known for its many small windows, each letting in a single point of light. This piece is one such point, small and bright."]}
 ];
 let pmStoryShift = 0;
 function pmLore(){
   const c=(productJewelCats||[])[0]; if(!c||!c.jewel_type) return null;
-  const sub=pmLc(c.sub_type1)+" "+pmLc(c.sub_type2);
+  const sub=pmLc(c.sub_type1)+" "+pmLc(c.sub_type2)+" "+pmStoneInfo().shapes.join(" ");
   return PM_LORE.find(x=>x.k.test(sub)) || PM_LORE_TYPE.find(x=>x.k.test(pmLc(c.jewel_type))) || null;
 }
 // Short description: a few words, a distinguishing fact, no metal
