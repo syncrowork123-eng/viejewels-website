@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- Admin version shown in the bottom-right badge. Raise by 0.1 on every change (1.9 -> 2.0). -->
-  <meta name="vj-admin-version" content="2.0" />
+  <meta name="vj-admin-version" content="2.1" />
   <title>Admin | Vie Jewels</title>
   <!-- Favicon: the 32px icon is embedded so it works even when the icon files are not next to this page -->
   <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAFa0lEQVR42u1XTWhc1xX+zr33zXszo5loLCmRAkpwQjCdRe1KVnZxDIFAQk3I4kLAMQYVLDtmFnKhXXQhXjddZVGG2rVsnMwQrWaVRaFxC/Vk1Sy8CWQwIemmjp002JLnzZuZ996993QxIyyVOJFpm4Ym3+rxfu75zvnuOfd7wA/4H4O2L9bW1gQAce0agKMArgFHjwIAXBiG7jtD9D++8NramgjD0P1sZeVlYvG0AA8cSAiwc6C8zfCHt9668LeTJ09ONhqNrVqt5gNAvV5Pjh+vlTc26t3l5eVSFEV9AKhUKv76+np/eXm5dOXKlUivruZx86ZttVrp8VqtvFEfvT8/Px+HYehUp9MhAFBQGQR+C2AgmIlIOElUFOReff75tRd9/7Y6c+ZMJUmSnnPuMQA3fd9WAHSVUhOFQiGz1sp+XxQB9AHsAxAVN4fTMXDrxIkTU6LbtbVazY/juBSGYQ8AyU6nw1pr2Wy+/cni4aWEQEeI6AsAKYA7RPSjqZk4W7/4+6uHDh2au3Tp0p2FhYXysWPHelG06S8tLaXWWul5niUiCaR85MgRjmOSBw7sH5ZKQbHZbN47ePDgTLPZ/GJxcfHxra2tzzudjtupLWmtxezsrEozdxXAjwH0AEiAGODACn4hi+MbbmKi6A0GqbVWSiltkhRpH4DYj1kpJYwxblSJopmeZi+KotT3fT9JkqRUKuWUUrZer3fHsVmMCXC1WuV6vZ5YcucAOIDGz9gBENJR3fd9S8YEURQlUk4Ubt0qpkRZsEmb1tqSlFIKpZRVSvnAl2mSiHyhUEg5CIJKpWKSJMnvDA4A2wQQhqHTWsvLFy5cZ8dvArwPQDaqArrMvASoXzYvXvxsampqUqksnZ7OKd/PqFwuk3N3Za8nRL9UIgDw/Sc8pbJ0MBiUky3Ri2M3NT8//4/thB/UXqS1FgBkZd/MVSI6uC0FAY6BojX2pcEg6kxOTnpdAPksoyTJm4kJI7tdQIie9X1feZ7Hzjm3maY5L02NEMI2Go2tndnvqsBOZq1WKzXkVgEYZhYAM4OZGSykfDMIAmWtlUVr5SjbgcqyjEw+I9/3FQD0+0IMlVL5QsGVSiXvq4JjXN5d2O6KjWbz1uLCs4IEvQRQBJAiwgDgZ4RUdPdO8KdcblhK0xREREOlqExExhjBXBBERDlkMH0OiOyX169fdw8z4e5LMTXzHoF+AiDa7gpm5AnudWOSv0opJ4wxZvfneRjPEA3hGZO7u7Gxe+PthHgAAa5Wq9xqtVJnsDrajKOuYDATgUEIx8MGQOBlmVKZGgEYeCJBIQiQfV3wr5RgG+12m7XW8p13GrcXFg8TEb0MICJAMSMhoieEkMUhcZuFKwYeYIeQRFYJITylSM7Nzf293W67f+eQIa21qFQqgsj7IwiL21Iw4MAogO0vAPcXa2WRKLNADgAHWdb/9EEbby8S7JJifX09A+jcfSmIAYAIBiTPWUsHrDC+tWLCOTMLZNFegn+tBP8qRbP59u3Di88yg386ng2KCBkRpiHwOFn+UAiaEULIe/c2P+h0Ovim4HsiMG5NaK3l/v1PftDrDZ4jwlNEGI6lSASJJx27wBqbCwL1bqPRiPbqIcQefQNXq1UOw9CAcY4ZyUgKZgIEwLFS6jWl5M3z589/rrWWe8n+oZ2O1lq2Wi27svLGKgO/GR3bLAAqM/P7c7Mzr4zPFd4rAfEwBFqtltNayxs3PqqD8D6ARxhEAGJn6ec7vCPvdU3xkBaOq9Uqt9ttMxpQFBMww879+vLl332stZbfioEda4yVlbO/Wjl99s87731rLpmZ6dSpU4XTp08/+t92zt/tHxtm/n5m/v+DfwJ99pPNWfVYrwAAAABJRU5ErkJggg==" />
@@ -4038,58 +4038,6 @@ function pmStoneInfo(){
   const main=rows.slice().sort((a,b)=>num(b.length_mm)-num(a.length_mm))[0]||null;
   return { rows, main, shapes:uniq(rows.map(r=>pmLc(r.shape))), words:uniq(rows.map(r=>pmStoneWord(r.stone_type))), settings:uniq(rows.map(r=>pmLc(r.setting_type))) };
 }
-function pmShortDesc(){
-  const c=(productJewelCats||[])[0]; if(!c||!c.jewel_type) return "";
-  const type=pmTypeWord(c.jewel_type), si=pmStoneInfo(), style=pmLc(c.sub_type1);
-  const w=[];
-  if(si.main){
-    if(si.main.shape) w.push(pmLc(si.main.shape));
-    if(si.settings.some(x=>/^pav[eé]$/.test(x)) && !/pav[eé]/.test(style)) w.push("pavé");
-    w.push(pmStoneWord(si.main.stone_type));
-  }
-  if(style && style!==type) w.push(style);
-  w.push(type);
-  const out=w.filter((x,i)=>x && x!==w[i-1]).join(" ").split(/\s+/).slice(0,6).join(" ");
-  return out.charAt(0).toUpperCase()+out.slice(1);
-}
-// Real-world references: sub type first, then stone shape, then jewelry type
-const PM_MOTIFS = [
- {k:/solitaire|single/, ref:"the Pole Star, the one fixed light sailors steered by for centuries", echo:"a single, centred stone"},
- {k:/halo/, ref:"the corona that glows around the sun during a total eclipse", echo:"a bright centre ringed by a delicate halo of light"},
- {k:/eternity|band|channel/, ref:"the endless knotwork of the Book of Kells, where one line loops without beginning or end", echo:"an unbroken line of stones"},
- {k:/pav[eé]|micro|cluster/, ref:"the glittering tesserae of the Byzantine mosaics of Ravenna", echo:"many tiny stones laid close together like a mosaic"},
- {k:/flower|floral|blossom|bloom|petal|rose|lotus/, ref:"a lotus opening at first light on a still pond", echo:"petal-like stones opening around the centre"},
- {k:/leaf|vine|branch|nature/, ref:"the veins of a peepal leaf held up to the sun", echo:"flowing, leaf-like lines"},
- {k:/three.?stone|trilogy|trinity/, ref:"the three arches of the Arch of Constantine in Rome", echo:"three stones standing for past, present and future"},
- {k:/hoop|huggie|loop|circle/, ref:"the rings of Saturn", echo:"a continuous circle that frames the face"},
- {k:/chandelier/, ref:"the crystal chandeliers of the Hall of Mirrors at Versailles", echo:"tiers of stones that cascade and sway"},
- {k:/drop|dangle|teardrop/, ref:"a raindrop just before it falls from a leaf", echo:"a graceful, falling line"},
- {k:/stud|tops/, ref:"stars scattered across a clear night sky", echo:"a small, bright point of light"},
- {k:/cuff|kada|open/, ref:"the sweeping colonnade of St. Peter's Square in Rome", echo:"a bold, open curve"},
- {k:/tennis|line/, ref:"the evenly spaced lamps along the Pont Alexandre III in Paris", echo:"stones set in one even, flowing row"},
- {k:/heart/, ref:"the heart-shaped leaf of the sacred peepal tree", echo:"a softly curved heart"}
-];
-const PM_SHAPES = [
- {k:/round/, ref:"a full moon rising over still water", echo:"a perfectly round stone"},
- {k:/oval/, ref:"the elliptical sweep of the Colosseum in Rome", echo:"soft, oval lines"},
- {k:/pear/, ref:"a raindrop just before it falls", echo:"a tapering, teardrop line"},
- {k:/marquise/, ref:"the pointed lancet windows of Chartres Cathedral", echo:"long, pointed lines"},
- {k:/emerald|baguette/, ref:"the stepped terraces of the Chrysler Building's crown", echo:"clean, stepped facets"},
- {k:/princess|square/, ref:"the symmetrical charbagh gardens of the Mughal era", echo:"crisp, square geometry"},
- {k:/cushion/, ref:"a river pebble polished smooth by centuries of water", echo:"soft, rounded corners"},
- {k:/heart/, ref:"the heart-shaped leaf of the sacred peepal tree", echo:"a softly curved heart"},
- {k:/trillion|triangle/, ref:"the pyramids of Giza", echo:"bold triangular facets"}
-];
-const PM_TYPES = [
- {k:/ear/, ref:"dewdrops strung on a spider's web at dawn", echo:"a delicate point of light near the face"},
- {k:/^rings?$|\bring/, ref:"the great rose window of Notre-Dame de Paris", echo:"a circle that catches the light"},
- {k:/pendant/, ref:"a dewdrop resting at the tip of a leaf", echo:"a single, suspended point of light"},
- {k:/necklace/, ref:"the Milky Way arching across a night sky", echo:"a gentle arc of light"},
- {k:/bangle/, ref:"the sweeping colonnade of St. Peter's Square in Rome", echo:"a graceful, unbroken circle"},
- {k:/bracelet/, ref:"the graceful arch of the Rialto Bridge in Venice", echo:"a smooth, flowing curve"},
- {k:/chain/, ref:"the braided channels of a river delta seen from above", echo:"links that flow into one another"},
- {k:/nose/, ref:"a single dewdrop on a jasmine petal", echo:"a tiny, bright point of light"}
-];
 const PM_CLOSE = {
  ring:["Made to be worn every day and kept for a lifetime.","Designed to sit comfortably on the hand and catch the light as you move."],
  earrings:["Light to wear and bright against the face, from morning to evening.","Designed to frame the face and catch the light with every turn of the head."],
@@ -4101,25 +4049,70 @@ const PM_CLOSE = {
  "nose pin":["A small, bright detail made for everyday elegance."]
 };
 function pmSeed(){ const s=String(pmEl("f-sku")?.value||"")+"|"+String((productJewelCats[0]||{}).jewel_type||""); let h=0; for(const ch of s) h=(h*31+ch.charCodeAt(0))>>>0; return h; }
+// ── Style lore: distinguishing fact + real-world story, matched on Sub Type 1/2 ──
+const PM_LORE = [
+ {k:/solitaire|single/, fact:"One stone, all the focus",
+  story:"For centuries sailors crossed open oceans steering by a single fixed light, the Pole Star. This design follows the same idea: one stone, set to hold all the attention."},
+ {k:/halo/, fact:"Centre stone ringed by light",
+  story:"During a total solar eclipse the moon covers the sun, and a blazing ring of light called the corona appears around it. Ancient astronomers in Babylon and China recorded this moment with awe. This design holds that ring of light around its centre stone."},
+ {k:/eternity|band|channel/, fact:"Unbroken line of stones",
+  story:"In the 9th-century Book of Kells, Irish monks drew knotwork whose single line loops endlessly with no beginning and no end. This design carries that idea in an unbroken line of stones."},
+ {k:/pav[eé]|micro|cluster/, fact:"Mosaic of tiny set stones",
+  story:"In 6th-century Ravenna, artisans covered the walls of San Vitale with thousands of tiny glass tesserae, so the whole surface shimmers as you move. This design does the same in stone, with many small stones set so close that they read as one glowing surface."},
+ {k:/flower|floral|blossom|bloom|petal|rose|lotus/, fact:"Petals opening around the centre",
+  story:"Delhi's Lotus Temple, completed in 1986, rises from the ground as 27 white marble petals folded into a half-opened bloom. This design borrows that gesture, with petals opening around the centre."},
+ {k:/leaf|vine|branch|nature/, fact:"Leaf-vein lines in stone",
+  story:"Tradition holds that Siddhartha sat beneath a peepal tree at Bodh Gaya until he attained enlightenment, and its heart-shaped leaf has been honoured ever since. This design traces the flowing veins of such a leaf."},
+ {k:/three.?stone|trilogy|trinity/, fact:"Three stones: past, present, future",
+  story:"The Arch of Constantine in Rome, raised in 315 AD, opens through three passages, each marking a stage of a victory procession. This design echoes it with three stones standing side by side for past, present and future."},
+ {k:/hoop|huggie|loop|circle/, fact:"One continuous circle",
+  story:"At Stonehenge, a ring of standing stones was raised to catch the midsummer sunrise. This design is a circle built to catch the light in the same way."},
+ {k:/chandelier|drop|dangle|teardrop/, fact:"Cascading tiers that sway",
+  story:"The Hall of Mirrors at Versailles holds 357 mirrors, and candlelit chandeliers multiplied their light across the room. This design is built on that idea, with tiers that catch the light and move as you do."},
+ {k:/stud|tops/, fact:"A single point of starlight",
+  story:"In 1734 Maharaja Sawai Jai Singh II built Jantar Mantar in Jaipur to chart the stars with giant stone instruments. This design is a small, exact point of light, like a star in that night sky."},
+ {k:/cuff|kada|open/, fact:"Bold open sculpted curve",
+  story:"Bernini's colonnade at St. Peter's Square, finished in 1667, sweeps out in two curved arms meant to embrace everyone who enters. This design has the same open curve, bold yet welcoming."},
+ {k:/tennis|line/, fact:"One flowing row of stones",
+  story:"Paris built the Pont Alexandre III for the 1900 Exposition and lined it with ornate lamps in one even row across the Seine. This design follows that rhythm, with each stone matched to the next in a single flowing line."},
+ {k:/heart/, fact:"Softly curved heart motif",
+  story:"In 1632 Emperor Shah Jahan began building the Taj Mahal for his wife Mumtaz Mahal, and it still stands as one of history's great declarations of love. This design carries the same sentiment in a small, wearable form."}
+];
+const PM_LORE_TYPE = [
+ {k:/^earring/, fact:"Light, face-framing sparkle",
+  story:"Jaipur's Hawa Mahal has 953 small windows that catch the breeze and let light play across its pink facade. These earrings catch the light in a similar way, with a small, bright point of it near the face."},
+ {k:/^ring/, fact:"Circle built to catch light",
+  story:"The great rose window of Notre-Dame de Paris, finished in the 13th century, turns plain daylight into a wheel of colour. This design is a circle made to do the same on the hand."},
+ {k:/^pendant/, fact:"Single suspended point of light",
+  story:"For centuries sailors steered by one fixed star, the Pole Star. This pendant is a single point of light, meant to rest close to the heart."},
+ {k:/^necklace/, fact:"Soft arc of light",
+  story:"The Rialto Bridge in Venice, rebuilt in stone in 1591, rises in one graceful arch over the Grand Canal. This necklace follows a similar arc at the neckline."},
+ {k:/^bangle|^bracelet/, fact:"Unbroken circle on the wrist",
+  story:"Bernini's colonnade at St. Peter's Square sweeps out in two curved arms. This piece has the same smooth curve, shaped to move with the wrist."},
+ {k:/^chain/, fact:"Fine, fluid line of links",
+  story:"A river delta splits into many fine channels that still flow as one. This chain does the same, with links that move into each other without a break."},
+ {k:/^nose/, fact:"Tiny, bright detail",
+  story:"Jaipur's Hawa Mahal is known for its many small windows, each letting in a single point of light. This piece is one such point, small and bright."}
+];
+function pmLore(){
+  const c=(productJewelCats||[])[0]; if(!c||!c.jewel_type) return null;
+  const sub=pmLc(c.sub_type1)+" "+pmLc(c.sub_type2);
+  return PM_LORE.find(x=>x.k.test(sub)) || PM_LORE_TYPE.find(x=>x.k.test(pmLc(c.jewel_type))) || null;
+}
+// Short description: a few words, a distinguishing fact, no metal
+function pmShortDesc(){
+  const lore=pmLore(); if(!lore) return "";
+  const si=pmStoneInfo(), pcs=si.rows.reduce((n,r)=>n+(parseInt(r.pcs)||0),0);
+  const noStyle=!PM_LORE.includes(lore);
+  if(noStyle && pcs>=6) return pcs+" hand-set "+(si.words[0]||"diamond")+"s";   // no style given: use stone count
+  return lore.fact;
+}
+// Story: real monument / incident behind the style, then a short closing line
 function pmStory(){
-  const c=(productJewelCats||[])[0]; if(!c||!c.jewel_type) return "";
-  const si=pmStoneInfo(), type=pmTypeWord(c.jewel_type), styleText=pmLc(c.sub_type1)+" "+pmLc(c.sub_type2);
-  let m=PM_MOTIFS.find(x=>x.k.test(styleText));
-  if(!m && si.main) m=PM_SHAPES.find(x=>x.k.test(pmLc(si.main.shape)));
-  if(!m) m=PM_TYPES.find(x=>x.k.test(pmLc(c.jewel_type)));
-  if(!m) return "";
-  const join=a=>a.length<=1?(a[0]||""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
-  let stones="";
-  if(si.rows.length){
-    stones=(si.shapes.length?join(si.shapes)+" ":"")+join(si.words.map(x=>x+"s"));
-    if(si.settings.length) stones+=" in "+join(si.settings.map(x=>x==="pave"?"pavé":x))+" settings";
-  }
-  const close=(PM_CLOSE[type]||["Made to be worn often and remembered."]); 
-  return [
-    "This design takes its inspiration from "+m.ref+".",
-    "It echoes that spirit through "+m.echo+(stones?", set with "+stones:"")+".",
-    close[pmSeed()%close.length]
-  ].join(" ");
+  const lore=pmLore(); if(!lore) return "";
+  const type=pmTypeWord((productJewelCats[0]||{}).jewel_type);
+  const close=(PM_CLOSE[type]||["Made to be worn often and remembered."]);
+  return lore.story+" "+close[pmSeed()%close.length];
 }
 // force=false: fill only empty fields or fields that still hold an earlier automatic suggestion
 function pmRefreshText(force){
