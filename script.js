@@ -1702,15 +1702,15 @@ function restoreCollectionsScroll(st) {
 }
 
 // ── PAGINATION (collections page) ───────────────────────────────────────
-// Page size (25 / 50 / 100 / All), clickable page numbers, and a "Load more"
+// Page size (24 / 48 / 99 / All), clickable page numbers, and a "Load more"
 // button that appends the next set. Only active on pages that have a
 // [data-page-size] selector; other pages (e.g. the home page) are unchanged.
 let _filteredList = [];
-let _pageSize = 25;
+let _pageSize = 24;
 try {
   const savedSize = localStorage.getItem("vj_page_size");
   if (savedSize === "all") _pageSize = "all";
-  else if (["25", "50", "100"].includes(savedSize)) _pageSize = parseInt(savedSize, 10);
+  else if (["24", "48", "99"].includes(savedSize)) _pageSize = parseInt(savedSize, 10);
 } catch (e) {}
 let _pageStart = 1; // first page currently shown
 let _pageEnd = 1;   // last page currently shown (Load more increases this)
