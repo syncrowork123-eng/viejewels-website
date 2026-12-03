@@ -169,7 +169,7 @@ function fmtPrice(p) {
     const usd = getBaseUSD(p);
     if (usd == null) return "Price on request";
     if (_displayCurrency.code === "USD") {
-      return "$ " + usd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return "$ " + usd.toLocaleString("en-US", { maximumFractionDigits: 0 });
     }
     if (_displayCurrency.code === "INR") {
       const inrPerUsd = _inrPerUsd();
@@ -182,16 +182,16 @@ function fmtPrice(p) {
       if (inrPerUsd) {
         const inr = usd * inrPerUsd;
         const converted = inr * _displayCurrency.rate_to_inr;
-        return esc(_displayCurrency.symbol) + " " + converted.toLocaleString("en-US", { maximumFractionDigits: 2 });
+        return esc(_displayCurrency.symbol) + " " + converted.toLocaleString("en-US", { maximumFractionDigits: 0 });
       }
     }
     return "Price on request";
   }
   if (p.price_usd != null && p.price_usd !== "") {
-    return "$ " + Number(p.price_usd).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return "$ " + Number(p.price_usd).toLocaleString("en-US", { maximumFractionDigits: 0 });
   }
   if (p.currency === "USD" && p.price != null) {
-    return "$ " + Number(p.price).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return "$ " + Number(p.price).toLocaleString("en-US", { maximumFractionDigits: 0 });
   }
   if (p.price != null) {
     const sym = p.currency === "AED" ? "AED " : p.currency === "INR" || !p.currency ? "₹ " : (p.currency + " ");
@@ -2203,7 +2203,7 @@ function cartItemRowHtml(item) {
   const hasRate = item.priceValue != null;
   const lineTotal = hasRate ? item.priceValue * qty : null;
   const sym = item.priceSymbol || "";
-  const fmtAmt = (n) => Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtAmt = (n) => Number(n).toLocaleString("en-US", { maximumFractionDigits: 0 });
 
   const opts = item.options || {};
   const summaryParts = [
@@ -2311,7 +2311,7 @@ function renderCartSummary(items) {
   }
 
   const itemCount = items.reduce((sum, i) => sum + i.qty, 0);
-  const fmtAmt = (n) => Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtAmt = (n) => Number(n).toLocaleString("en-US", { maximumFractionDigits: 0 });
 
   // Group priced items by currency symbol so mixed-currency carts (rare,
   // e.g. items added while a different currency was selected) still total
@@ -2402,7 +2402,7 @@ function _inrPerUsd() {
 function _convertFromUsd(usdAmount, currencyCode) {
   const currencies = _allCurrencies || [];
   if (currencyCode === "USD") {
-    return { amount: usdAmount, symbol: "$", formatted: _fmtNum(usdAmount, "en-US", 2) };
+    return { amount: usdAmount, symbol: "$", formatted: _fmtNum(usdAmount, "en-US", 0) };
   }
   const inrPerUSD = _inrPerUsd();
   const inrAmount = usdAmount * inrPerUSD;
@@ -2413,7 +2413,7 @@ function _convertFromUsd(usdAmount, currencyCode) {
   if (rec?.rate_to_inr) {
     // rate_to_inr = how many currencyCode per 1 INR → converted = inrAmount × rate_to_inr
     const converted = inrAmount * rec.rate_to_inr;
-    return { amount: converted, symbol: rec.symbol || currencyCode, formatted: _fmtNum(converted, "en-US", 2) };
+    return { amount: converted, symbol: rec.symbol || currencyCode, formatted: _fmtNum(converted, "en-US", 0) };
   }
   return { amount: inrAmount, symbol: "₹", formatted: _fmtNum(inrAmount, "en-IN", 0) };
 }
@@ -2427,14 +2427,14 @@ function _convertFromInr(inrAmount, currencyCode) {
   const inrPerUSD = _inrPerUsd();
   const usdAmount = inrAmount / inrPerUSD;
   if (currencyCode === "USD") {
-    return { amount: usdAmount, symbol: "$", formatted: _fmtNum(usdAmount, "en-US", 2) };
+    return { amount: usdAmount, symbol: "$", formatted: _fmtNum(usdAmount, "en-US", 0) };
   }
   const rec = currencies.find(c => c.code === currencyCode);
   if (rec?.rate_to_inr) {
     const converted = inrAmount * rec.rate_to_inr;
-    return { amount: converted, symbol: rec.symbol || currencyCode, formatted: _fmtNum(converted, "en-US", 2) };
+    return { amount: converted, symbol: rec.symbol || currencyCode, formatted: _fmtNum(converted, "en-US", 0) };
   }
-  return { amount: usdAmount, symbol: "$", formatted: _fmtNum(usdAmount, "en-US", 2) };
+  return { amount: usdAmount, symbol: "$", formatted: _fmtNum(usdAmount, "en-US", 0) };
 }
 
 function _fmtNum(n, locale, decimals) {
@@ -2629,7 +2629,7 @@ function calcProductPrice(product, selectedMetal, selectedDiamond, currencyCode)
   const totalAmt   = metalOut.amount + stoneOut.amount + labourOut.amount;
   const sym        = metalOut.symbol;
   const locale     = cur === "INR" ? "en-IN" : "en-US";
-  const decimals   = cur === "INR" ? 0 : 2;
+  const decimals   = 0;                      // prices are always shown as whole numbers
 
   return {
     metalCost:   metalOut.amount,
@@ -2647,7 +2647,7 @@ function calcProductPrice(product, selectedMetal, selectedDiamond, currencyCode)
     certCost:      certOut.amount,
     fmtCert:       sym + " " + _fmtNum(certOut.amount, locale, decimals),
     locale, decimals,
-    fmtTotal:   sym + " " + _fmtNum(totalAmt, locale, decimals),
+    fmtTotal:   sym + " " + _fmtNum(Math.round(metalOut.amount) + Math.round(stoneOut.amount) + Math.round(labourOut.amount), locale, decimals),
     // raw data for detail display
     netWeightG,
     totalStoneCtWt,
