@@ -4041,14 +4041,14 @@ function pmStoneInfo(){
   return { rows, main, shapes:uniq(rows.map(r=>pmLc(r.shape))), words:uniq(rows.map(r=>pmStoneWord(r.stone_type))), settings:uniq(rows.map(r=>pmLc(r.setting_type))) };
 }
 const PM_CLOSE = {
- ring:["Made to be worn every day and kept for a lifetime.","Designed to sit comfortably on the hand and catch the light as you move."],
- earrings:["Light to wear and bright against the face, from morning to evening.","Designed to frame the face and catch the light with every turn of the head."],
- pendant:["A quiet point of light, worn close to the heart.","Made to rest softly at the neckline and be worn often."],
- necklace:["Designed to sit softly at the neckline and catch the light as you move.","Made to be layered, worn alone and remembered."],
- bangle:["Made to be stacked, shared and worn every day.","A bold circle of light that moves gracefully with the wrist."],
- bracelet:["Made to move gracefully with the wrist, from day into evening.","Designed to be worn often and layered with ease."],
- chain:["A fine line of light that pairs with everything.","Made to be worn daily, alone or layered."],
- "nose pin":["A small, bright detail made for everyday elegance."]
+ ring:["Made to be worn every day and kept for a lifetime.","Designed to sit comfortably on the hand and catch the light as you move.","A ring for the moments you will want to remember, and the ordinary days in between.","Made to be turned on the finger and noticed in passing."],
+ earrings:["Light to wear and bright against the face, from morning to evening.","Designed to frame the face and catch the light with every turn of the head.","Made to go from the first coffee of the day to the last light of the evening.","Small enough for every day, bright enough to be noticed."],
+ pendant:["A quiet point of light, worn close to the heart.","Made to rest softly at the neckline and be worn often.","A pendant to wear alone, or layered with the pieces you already love.","Meant to be worn daily and handed on."],
+ necklace:["Designed to sit softly at the neckline and catch the light as you move.","Made to be layered, worn alone and remembered.","Made to frame the collarbone and move with you through the day.","A necklace for evenings out and for ordinary mornings."],
+ bangle:["Made to be stacked, shared and worn every day.","A bold circle of light that moves gracefully with the wrist.","Made to be worn alone or stacked with the bangles you already own.","Built to be worn hard and loved for years."],
+ bracelet:["Made to move gracefully with the wrist, from day into evening.","Designed to be worn often and layered with ease.","A bracelet to wear to work, to dinner and everywhere in between.","Light on the wrist, bright in the hand."],
+ chain:["A fine line of light that pairs with everything.","Made to be worn daily, alone or layered.","A chain that disappears into the day and shows up in photographs.","Made to carry a pendant, or to be worn on its own."],
+ "nose pin":["A small, bright detail made for everyday elegance.","A small point of light, made to be worn every day.","Small, steady and easy to wear."]
 };
 function pmSeed(){ const s=String(pmEl("f-sku")?.value||"")+"|"+String((productJewelCats[0]||{}).jewel_type||""); let h=0; for(const ch of s) h=(h*31+ch.charCodeAt(0))>>>0; return h; }
 // ── Style lore: distinguishing fact + real-world stories per style, gathered from around the world ──
@@ -4155,6 +4155,42 @@ const PM_LORE_TYPE = [
   "On a clear night a single star can outshine everything around it. This piece is a small star of that kind.",
   "Jaipur's Hawa Mahal is known for its many small windows, each letting in a single point of light. This piece is one such point, small and bright."]}
 ];
+
+// More real-world stories per style, so products of the same style do not all share the same few openings
+const PM_LORE_EXTRA = {
+ "Solitaire":[
+  "The Cullinan, found in South Africa in 1905, remains the largest gem-quality rough diamond ever discovered, at 3,106 carats, and was cut into stones that now sit in the British Crown Jewels. This design gives a single stone that kind of presence.",
+  "The Pharos of Alexandria, raised on its island in the 3rd century BC, was one tall light that guided ships into harbour. This design is one stone made to be seen from far away in the same way."],
+ "Halo":[
+  "A ring of light sometimes forms around the moon when moonlight passes through ice crystals high in the air, and sailors and farmers have long read it as a sign that the weather is changing. This design wears that ring around its centre stone."],
+ "Eternity / Band":[
+  "The endless knot of Tibetan Buddhism is one line that loops over and under itself with no beginning and no end. This design is an unbroken line of stones in the same spirit.",
+  "Seigaiha, the Japanese pattern of overlapping waves, repeats without end and has stood for good fortune for centuries. This design repeats its stones in the same steady rhythm."],
+ "Pavé / Cluster":[
+  "In the 1880s Georges Seurat built his paintings from thousands of tiny dots of colour that blend into one image when seen from a distance. This design is set with many small stones that read the same way."],
+ "Floral":[
+  "Every spring the Keukenhof gardens in the Netherlands bloom with millions of tulips planted in the autumn before. This design keeps one flower in bloom all year.",
+  "In Mexico, marigolds called cempasuchil are laid out for the Day of the Dead to guide loved ones home. This design holds a flower with that same quiet meaning."],
+ "Leaf / Vine":[
+  "The olive branch has stood for peace since ancient Greece, and it is still the image most people reach for when they want to say it. This design carries that leaf in stone.",
+  "In Japan, momijigari, the custom of going out to watch maple leaves turn red, has been kept for centuries. This design holds a leaf at its brightest."],
+ "Three-stone":[
+  "The triquetra, a knot of three interlaced arcs, appears in Celtic and early medieval art across Northern Europe as one unbroken line. This design joins three stones in the same way."],
+ "Hoop / Circle":[
+  "In Japanese Zen calligraphy, the enso is a circle brushed in one breath and one stroke, and it is never corrected. This design is a circle with that same sense of ease.",
+  "Atolls such as those of the Maldives are rings of coral that enclose a calm lagoon. This design is a ring with a bright centre of its own."],
+ "Chandelier / Drop":[
+  "Victoria Falls, known to local people as Mosi-oa-Tunya, the smoke that thunders, sends a veil of spray and light over the Zambezi gorge. This design falls with that same movement."],
+ "Stud":[
+  "For centuries travellers in the Southern Hemisphere have steered by the Southern Cross, four bright stars that point the way south. This design is one small star of that kind."],
+ "Cuff / Kada / Open":[
+  "The statue of Christ the Redeemer in Rio de Janeiro, completed in 1931, stands with its arms held wide open over the city. This design keeps that open, welcoming gesture."],
+ "Tennis / Line":[
+  "Near Xi'an in China, thousands of terracotta warriors stand in ordered ranks, buried with the first emperor around 210 BC. This design lines up its stones with the same discipline."],
+ "Heart":[
+  "The Luckenbooth brooch of Scotland, a heart given as a love token, has been exchanged between sweethearts since the 1600s. This design carries the same token in a modern form."]
+};
+PM_LORE.forEach(x=>{ (PM_LORE_EXTRA[x.id]||[]).forEach(t=>x.stories.push(t)); });
 let pmStoryShift = 0;
 function pmLore(){
   const c=(productJewelCats||[])[0]; if(!c||!c.jewel_type) return null;
@@ -4169,13 +4205,154 @@ function pmShortDesc(){
   if(noStyle && pcs>=6) return pcs+" hand-set "+(si.words[0]||"diamond")+"s";   // no style given: use stone count
   return lore.fact;
 }
-// Story: one of the style's real-world stories (chosen by SKU, rotated by "Another story"), then a closing line
+
+// ── Craft facts: real facts about THIS design's stones, cuts and settings (checked against GIA, Sotheby's, Van Cleef & Arpels, Tiffany & Co. and other published sources) ──
+// One of these is picked to match the stones on the product, so two designs with different stones tell different stories.
+const PM_FACT_STONE = [
+ {k:/^diamond$/, f:[
+  "The word diamond comes from the ancient Greek adamas, usually read as unconquerable, and diamond is still the hardest natural material known.",
+  "Early Indian writings from about 300 BC already describe the qualities of diamond, which makes it one of the first gems people studied closely.",
+  "A diamond is made of nothing but carbon, arranged so tightly that it can scratch every other natural stone."]},
+ {k:/ruby/, f:[
+  "In Sanskrit, ruby is called ratnaraj, the king of gems.",
+  "Rubies from the Mogok valley in Myanmar have been prized since at least 600 AD, and their deep red is still described as pigeon's blood.",
+  "Ruby is red because of a trace of chromium in corundum, the same mineral that makes sapphire.",
+  "Burmese warriors are said to have worn rubies under the skin before battle, believing the stone made them invincible."]},
+ {k:/emerald/, f:[
+  "The Cleopatra's Mines near Sikait, in Egypt's Eastern Desert, were worked for emeralds from about 330 BC, and gave the stone its first fame.",
+  "Emerald is a green variety of beryl, the mineral family that also includes aquamarine.",
+  "Ancient Egyptians counted raw emerald crystals as gifts from the gods."]},
+ {k:/sapphire/, f:[
+  "The name sapphire comes from old Latin and Greek words that mean blue.",
+  "A royal engagement in 1981, sealed with a 12-carat sapphire, made the stone a symbol of love in the public imagination.",
+  "Sapphire is a variety of corundum, second only to diamond in hardness."]},
+ {k:/amethyst/, f:[
+  "The name amethyst comes from the ancient Greek amethystos, meaning not drunk, because the stone was believed to protect its wearer from intoxication."]},
+ {k:/aqua/, f:[
+  "Aquamarine takes its name from the Latin for seawater, and an old legend says it was first found in mermaids' treasure chests."]},
+ {k:/garnet|tsavorite|rhodolite|hessonite/, f:[
+  "Garnet's name goes back to the Latin for pomegranate seed, after the small deep-red grains of the fruit.",
+  "The green garnet called tsavorite was only found in 1971, in Kenya's Tsavo National Park."]},
+ {k:/tanzanite/, f:[
+  "Tanzanite was first found in 1967 in the Merelani Hills of Tanzania, still the only place in the world where it is mined commercially.",
+  "Tiffany & Co. gave tanzanite its name, in honour of the country where it was found."]},
+ {k:/alexandrite/, f:[
+  "Alexandrite was found in Russia's Ural Mountains in 1830 and named for the young heir who became Tsar Alexander II; it looks green in daylight and red under lamplight."]},
+ {k:/tourmaline/, f:[
+  "The name tourmaline comes from the Sinhalese turmali, meaning mixed gems, a word Dutch traders used for the many-coloured pebbles of Sri Lanka."]},
+ {k:/peridot/, f:[
+  "The 200-carat green stones on the Shrine of the Three Kings in Cologne Cathedral, long believed to be emeralds, have since been identified as peridot."]},
+ {k:/opal/, f:[
+  "The word opal traces back to the Latin opalus and to a Greek word meaning to see a change of colour."]},
+ {k:/topaz/, f:[
+  "Topaz comes in pink, yellow and blue, and one cut stone of more than 22,000 carats is on display at the Smithsonian."]}
+];
+const PM_FACT_SHAPE = [
+ {k:/round/, f:["The modern round brilliant owes its proportions to Marcel Tolkowsky, who set out the ideal angles in his 1919 book Diamond Design."]},
+ {k:/pear|drop/, f:["Pear shapes have long been a favourite for earrings and pendants, where the point draws the eye along the line of the piece."]},
+ {k:/oval/, f:["The oval keeps the brilliance of a round stone while adding length, which makes it look larger than a round of the same weight."]},
+ {k:/emerald/, f:["Emerald-cut stones are step cut, with long rectangular facets that work like a staircase for light."]},
+ {k:/princess/, f:["The princess cut grew out of square brilliants first tried in London in 1961, and was refined in 1980 by Betzalel Ambar and Israel Itzkowitz."]},
+ {k:/cushion/, f:["The cushion descends from the old mine cut of the 1700s, and its softly rounded corners still look like a pillow."]},
+ {k:/marquise|navette/, f:["The marquise is also called the navette, from the French for little boat, after its pointed, boat-like outline."]},
+ {k:/heart/, f:["The heart is one of the hardest outlines to cut well, because both curves and the cleft have to match exactly."]},
+ {k:/radiant/, f:["The radiant cut was conceived in 1977 by the New York cutter Henry Grossbard, who wanted the fire of a round brilliant in the outline of an emerald cut."]},
+ {k:/asscher/, f:["The Asscher cut, patented by Joseph Asscher in Amsterdam in 1902, was the first patented diamond cut."]},
+ {k:/baguette/, f:["Baguette stones are named for the French word for a rod, after their long, narrow rectangles."]},
+ {k:/trill|trillion|triangle/, f:["The trilliant, a triangular brilliant, arrived in 1978 as a three-sided cousin of the radiant."]}
+];
+const PM_FACT_SETTING = [
+ {k:/prong|claw|tiffany/, f:["The six-prong setting, introduced by Charles Lewis Tiffany in 1886, lifted the diamond above the band so that light could reach it from every side."]},
+ {k:/invisible|mystery/, f:["In 1933 Van Cleef & Arpels patented the Mystery Set, in which stones sit side by side on hidden gold rails so that no metal shows between them."]},
+ {k:/pav[eé]/, f:["Pavé is French for paved: small stones are set so close together that the metal beneath almost disappears."]},
+ {k:/bezel/, f:["A bezel setting wraps a thin rim of metal around the stone, one of the most secure ways to hold a gem."]},
+ {k:/channel/, f:["In a channel setting, stones sit side by side between two walls of metal, with no prongs to catch on clothing."]},
+ {k:/flush|gypsy/, f:["In a flush setting the stone is sunk into the metal so that its top sits level with the surface."]}
+];
+// Facts that fit this product's stones, cuts and settings
+function pmCraftFacts(){
+  const si=pmStoneInfo(), out=[];
+  const add=(table,vals)=>table.forEach(e=>{ if(vals.some(v=>e.k.test(v))) e.f.forEach(t=>{ if(!out.includes(t)) out.push(t); }); });
+  add(PM_FACT_STONE, si.words); add(PM_FACT_SHAPE, si.shapes); add(PM_FACT_SETTING, si.settings);
+  return out;
+}
+// How many other products already use each of these lines in their story
+function pmUseCount(lines){
+  const used=new Map(), others=(allProducts||[]).filter(p=>p.description && String(p.id)!==String(editingProductId));
+  if(!others.length) return used;
+  lines.forEach(t=>{ let n=0; for(const p of others) if(p.description.indexOf(t)>-1) n++; if(n) used.set(t,n); });
+  return used;
+}
+// Facts least used by other products come first, then they rotate with the SKU
+function pmCraftOrdered(){
+  const facts=pmCraftFacts(); if(!facts.length) return facts;
+  const used=pmUseCount(facts), seed=pmSeed();
+  return facts.map((t,i)=>({t,i,u:used.get(t)||0,r:(((i-seed)%facts.length)+facts.length)%facts.length}))
+              .sort((a,b)=>a.u-b.u||a.r-b.r).map(o=>o.t);
+}
+// ── Story: (1) a real-world story that fits the design's style, (2) a sentence about THIS design's own name and stones, (3) a closing line ──
+// Openings already used by other products are skipped first, so neighbouring products do not repeat each other,
+// and the design sentence (name, stone count, shapes, settings, size) makes every finished story different.
+const pmCap = t => t ? t.charAt(0).toUpperCase()+t.slice(1) : t;
+const pmPlural = (w,n) => n===1 ? w : (/[^aeiou]y$/.test(w) ? w.slice(0,-1)+"ies" : (/s$/.test(w) ? w : w+"s"));
+const pmJoinAnd = a => a.length<2 ? (a[0]||"") : a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+function pmStoryUsage(){
+  const used=new Map(), others=(allProducts||[]).filter(p=>p.description && String(p.id)!==String(editingProductId));
+  if(!others.length) return used;
+  [...PM_LORE, ...PM_LORE_TYPE].forEach(l=>l.stories.forEach(t=>{ let n=0; for(const p of others) if(p.description.indexOf(t)>-1) n++; if(n) used.set(t,n); }));
+  return used;
+}
+function pmOpeners(lore){
+  const used=pmStoryUsage(), seed=pmSeed(), cnt=t=>used.get(t)||0;
+  const typeLore=PM_LORE.includes(lore) ? PM_LORE_TYPE.find(x=>x.k.test(pmLc((productJewelCats[0]||{}).jewel_type))) : null;
+  const rot=list=>list.map((t,i)=>({t,i})).sort((a,b)=>(((a.i-seed)%list.length)+list.length)%list.length-(((b.i-seed)%list.length)+list.length)%list.length).map(o=>o.t);
+  const byUse=list=>rot(list).sort((a,b)=>cnt(a)-cnt(b));            // stable: least-used first, then by rotation
+  const style=lore.stories, other=typeLore?typeLore.stories:[];
+  return [...byUse(style.filter(t=>!cnt(t))), ...byUse(other.filter(t=>!cnt(t))), ...byUse(style.filter(cnt)), ...byUse(other.filter(cnt))];
+}
+// One sentence about this design: its name, its stones (count, shape, kind), settings and largest-stone size
+function pmDesignLine(k){
+  const si=pmStoneInfo(), c=(productJewelCats||[])[0]||{};
+  const name=(pmEl("f-name")?.value||"").trim() || "This design";
+  const type=pmTypeWord(c.jewel_type);
+  const subs=[pmLc(c.sub_type2),pmLc(c.sub_type1)].filter(Boolean).join(" ").split(" ").map(w=>w.replace(/([^s])s$/,"$1")).join(" ");
+  const T=(subs && new RegExp("\\b"+type+"s?\\b").test(subs)) ? subs : (subs+" "+type).trim();
+  const groups=new Map();
+  si.rows.forEach(r=>{ const n=parseInt(r.pcs)||0; if(!n) return; const key=pmLc(r.shape)+"|"+pmStoneWord(r.stone_type); groups.set(key,(groups.get(key)||0)+n); });
+  const S=pmJoinAnd([...groups.entries()].map(([key,n])=>{ const [shape,word]=key.split("|"); const sh=(!shape||word.indexOf(shape)>-1||shape.indexOf(word)>-1) ? "" : (shape==="emerald" ? "emerald-cut" : shape); return (n===1?"one":n)+" "+(sh?sh+" ":"")+pmPlural(word,n); }));
+  const sets=si.settings.filter(Boolean), setP=sets.length ? "set in "+pmJoinAnd(sets)+" settings" : "";
+  const withSet=setP ? ", "+setP : "";
+  const m=si.main||{}, L=parseFloat(m.length_mm)||0, W=parseFloat(m.width_mm)||0;
+  const sizeS=L&&W ? " The largest stone measures "+L+" × "+W+" mm." : (L ? " The largest stone is "+L+" mm." : "");
+  if(!S){
+    const plain=[
+      name+" is a plain-metal design: with no stones to compete, the form itself is what you notice.",
+      "With no stones to compete, "+name+" lets its shape do the work.",
+      name+" is all metal and line, polished to catch the light."];
+    return plain[k%plain.length];
+  }
+  const withStones=[
+    name+" carries "+S+withSet+", arranged to follow the line of the "+T+".",
+    "Every stone in "+name+" has its place: "+S+withSet+".",
+    name+" is built around "+S+withSet+"."+sizeS,
+    "The light in "+name+" comes from "+S+withSet+".",
+    "With "+S+withSet+", "+name+" is made to be noticed."];
+  return withStones[k%withStones.length];
+}
 function pmStory(){
   const lore=pmLore(); if(!lore) return "";
   const type=pmTypeWord((productJewelCats[0]||{}).jewel_type);
   const close=(PM_CLOSE[type]||["Made to be worn often and remembered."]);
-  const n=pmSeed()+pmStoryShift;
-  return lore.stories[n%lore.stories.length]+" "+close[Math.floor(n/lore.stories.length)%close.length];
+  const openers=pmOpeners(lore), crafts=pmCraftOrdered(), seed=pmSeed();
+  const others=new Set((allProducts||[]).filter(p=>p.description && String(p.id)!==String(editingProductId)).map(p=>pmLc(p.description)));
+  let text="";
+  for(let t=0;t<60;t++){                                     // keep going until the full text is not already used by another product
+    const k=pmStoryShift+t, n=seed+k;
+    const craft=crafts.length ? crafts[(k+Math.floor(k/crafts.length))%crafts.length] : "";
+    text=openers[k%openers.length]+" "+pmDesignLine(n)+(craft?" "+craft:"")+" "+close[n%close.length];
+    if(!others.has(pmLc(text))) break;
+  }
+  return text;
 }
 function pmNextStory(){
   const lore=pmLore();
@@ -4185,7 +4362,7 @@ function pmNextStory(){
   const typed=f.value.trim() && f.dataset.auto!=="1";
   if(typed && !confirm("Replace the product story you typed with a new suggestion?")){ pmStoryShift--; return; }
   f.value=pmStory(); f.dataset.auto="1";
-  pmSugStatus("Style: "+lore.id+" · "+lore.stories.length+" stories available — click again for the next.");
+  pmSugStatus("Style: "+lore.id+" · a new story built from this design's style and stones — click again for another.");
 }
 // force=false: fill only empty fields or fields that still hold an earlier automatic suggestion
 function pmRefreshText(force){
@@ -4201,6 +4378,8 @@ function pmAutoRefresh(){
   const nm=pmEl("f-name"); if(nm && !nm.value.trim()) pmPickName();
   pmRefreshText(false);
 }
+// The story names the design, so when a name is typed or changed, an automatic story is rewritten to use it
+document.addEventListener("change", e=>{ if(e.target && e.target.id==="f-name" && !editingProductId && (productJewelCats||[]).length) pmRefreshText(false); });
 function pmAutoRefreshSoon(){
   if(editingProductId) return;
   clearTimeout(pmSug.timer); pmSug.timer=setTimeout(pmAutoRefresh,400);
