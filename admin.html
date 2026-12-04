@@ -1532,10 +1532,11 @@
               <th style="padding:10px 12px;text-align:left;font-size:11px;letter-spacing:0.07em;text-transform:uppercase;color:var(--text-muted);border-bottom:1px solid var(--border);">PCS</th>
               <th style="padding:10px 12px;text-align:left;font-size:11px;letter-spacing:0.07em;text-transform:uppercase;color:var(--text-muted);border-bottom:1px solid var(--border);">Length (mm)</th>
               <th style="padding:10px 12px;text-align:left;font-size:11px;letter-spacing:0.07em;text-transform:uppercase;color:var(--text-muted);border-bottom:1px solid var(--border);">Width (mm)</th>
+              <th style="padding:10px 12px;text-align:right;font-size:11px;letter-spacing:0.07em;text-transform:uppercase;color:var(--text-muted);border-bottom:1px solid var(--border);white-space:nowrap;" title="PCS × average weight from Masters → Stone Sizes">Total Wt (ct)</th>
               <th style="padding:10px 12px;border-bottom:1px solid var(--border);width:32px;"></th>
             </tr>
           </thead>
-          <tbody id="f-stone-tbody"><tr><td colspan="7" class="state-msg" style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px;">No stones added yet.</td></tr></tbody>
+          <tbody id="f-stone-tbody"><tr><td colspan="8" class="state-msg" style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px;">No stones added yet.</td></tr></tbody>
         </table>
       </div>
       <button class="btn btn-secondary btn-sm" style="margin-top:8px;border:1px dashed var(--border);" onclick="addStoneDetailRow()">+ ADD STONE ROW</button>
@@ -3271,9 +3272,15 @@ function ceRenderJewel(){
 function ceJewelChange(i,f,v){ const r=cellEd.rows[i]; r[f]=v; if(f==="jewel_type"){r.sub_type1="";r.sub_type2="";} if(f==="sub_type1") r.sub_type2=""; cellEd.dirty=true; ceRenderJewel(); }
 // ── Stone row defaults ────────────────────────────────────────────────────
 // Every new stone row starts as Natural / Round (admin can change either dropdown).
-const DEFAULT_STONE_TYPE = "Natural", DEFAULT_STONE_SHAPE = "Round";
+const DEFAULT_STONE_TYPE = "Natural", DEFAULT_STONE_SHAPE = "Round", DEFAULT_SETTING_TYPE = "Prong";
+// Prong is pre-selected for every new stone row; the admin can change it. If the Setting
+// list spells it differently (e.g. "prong"), that spelling is used so the dropdown matches.
+function defaultSettingType(){
+  try{ const hit=settingTypeNames().find(n=>n.toLowerCase()===DEFAULT_SETTING_TYPE.toLowerCase()); if(hit) return hit; }catch(e){}
+  return DEFAULT_SETTING_TYPE;
+}
 function newStoneRow(){
-  return {stone_type:DEFAULT_STONE_TYPE,setting_type:"",shape:DEFAULT_STONE_SHAPE,pcs:"",length_mm:"",width_mm:""};
+  return {stone_type:DEFAULT_STONE_TYPE,setting_type:defaultSettingType(),shape:DEFAULT_STONE_SHAPE,pcs:"",length_mm:"",width_mm:""};
 }
 // Typing Length copies it into Width, unless Width was already set to something
 // different by the admin (then it is left alone). Returns true if Width was synced.
@@ -3694,6 +3701,35 @@ function removeStoneDetailRow(i){
   renderStoneDetailRows();
 }
 
+// ── STONE WEIGHT (from Masters → Stone Sizes) ─────────────────────────────
+// Finds the Stone Sizes row for this stone's type + shape + size (mm), then
+// total weight = pcs × that row's Avg Weight (ct).
+function stoneSizeMatch(r){
+  // Same lookup the storefront price uses (stone-pricing.js): category [+ type] + shape + mm length/width
+  // within tolerance; a row for the exact stone type beats a category-wide row; closest size wins.
+  if(!r.stone_type || !r.shape || !(parseFloat(r.length_mm)>0)) return null;
+  return VJ_STONE.findSize(allDiamonds||[], {
+    category: VJ_STONE.categoryOf(r.stone_type), type: r.stone_type,
+    shape: r.shape, length: r.length_mm, width: r.width_mm
+  });
+}
+function stoneRowWeight(r){
+  const pcs=parseInt(r.pcs)||0, m=stoneSizeMatch(r), avg=m?m.avgWtCt:0;
+  if(!m) return {ct:null,why:(!r.stone_type||!r.shape||!(parseFloat(r.length_mm)>0))?'Select stone type, shape and enter size':'No matching size in Stone Sizes'};
+  if(!(avg>0)) return {ct:null,why:'Stone Sizes row has no Avg Weight'};
+  return {ct:pcs*avg,avg,pcs,why:pcs+' pcs × '+avg+' ct'+(m.sizeBasis?' (Size Basis '+m.sizeBasis+')':'')};
+}
+const fmtStoneCt = n => n==null ? '—' : (n>0 && n<0.01 ? n.toFixed(4) : n.toFixed(3));
+function updateStoneWeights(){
+  let total=0, any=false;
+  productStoneRows.forEach((r,i)=>{
+    const w=stoneRowWeight(r), el=document.getElementById('f-st-wt-'+i);
+    if(w.ct!=null){ total+=w.ct; any=true; }
+    if(el){ el.textContent=fmtStoneCt(w.ct); el.title=w.why; el.style.color=w.ct==null?'var(--text-muted)':'var(--text)'; }
+  });
+  const t=document.getElementById('f-stone-total'); if(t) t.textContent=any?fmtStoneCt(total)+' ct':'—';
+}
+
 function stoneDetailRowChanged(i, field, val){
   try{ pmAutoRefreshSoon(); }catch(e){}
   const r=productStoneRows[i]; if(!r) return;
@@ -3702,13 +3738,14 @@ function stoneDetailRowChanged(i, field, val){
     const w=document.getElementById('f-st-w-'+i); if(w) w.value=val;
   }
   r[field]=val;
+  updateStoneWeights();
 }
 
 function renderStoneDetailRows(){
   try{ pmAutoRefreshSoon(); }catch(e){}
   const tbody = document.getElementById('f-stone-tbody');
   if(!productStoneRows.length){
-    tbody.innerHTML='<tr><td colspan="7" class="state-msg" style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px;">No stones added yet.</td></tr>';
+    tbody.innerHTML='<tr><td colspan="8" class="state-msg" style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px;">No stones added yet.</td></tr>';
     return;
   }
   const stoneTypes  = VJ_STONE.typesOf();   // Natural, Lab Grown, Emerald, Ruby, Sapphire, Pearl (live list: Masters > Stone Master)
@@ -3726,8 +3763,10 @@ function renderStoneDetailRows(){
     <td style="padding:6px 8px">${mkTxt('pcs',r.pcs,'0',i)}</td>
     <td style="padding:6px 8px">${mkTxt('length_mm',r.length_mm,'0.00',i)}</td>
     <td style="padding:6px 8px">${mkTxt('width_mm',r.width_mm,'0.00',i)}</td>
+    <td id="f-st-wt-${i}" style="padding:6px 12px;text-align:right;font-size:12px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;">—</td>
     <td style="padding:6px 8px;text-align:center"><button onclick="removeStoneDetailRow(${i})" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:16px;padding:2px 6px;" title="Remove">×</button></td>
-  </tr>`).join('');
+  </tr>`).join('') + `<tr><td colspan="6" style="padding:8px 12px;text-align:right;font-size:11px;letter-spacing:0.07em;text-transform:uppercase;color:var(--text-muted);border-top:1px solid var(--border);">Total stone weight</td><td id="f-stone-total" style="padding:8px 12px;text-align:right;font-size:12px;font-weight:700;border-top:1px solid var(--border);white-space:nowrap;">—</td><td style="border-top:1px solid var(--border)"></td></tr>`;
+  updateStoneWeights();
 }
 
 // ── PART OF A SET search ──────────────────────────────────────────────────
