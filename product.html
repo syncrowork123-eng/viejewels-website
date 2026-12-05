@@ -40,12 +40,18 @@
     /* Gallery */
     .product-gallery-wrap { display: flex; flex-direction: column; gap: 12px; }
     .product-main-image {
+      position: relative;
       background: var(--surface2); border: 1px solid var(--border-light);
       border-radius: 14px; overflow: hidden;
       display: flex; align-items: center; justify-content: center;
     }
-    .product-main-image img { width: 100%; height: auto; display: block; object-fit: contain; transition: transform 0.5s ease; cursor: zoom-in; }
-    .product-main-image:hover img { transform: scale(1.03); }
+    /* Click the main image to magnify the spot you clicked; the magnified area follows the cursor */
+    .product-main-image img {
+      width: 100%; height: auto; display: block; object-fit: contain;
+      cursor: zoom-in; touch-action: pan-y; will-change: transform;
+      transition: transform .25s ease, transform-origin .08s linear;
+    }
+    .product-main-image img.is-zoomed { transform: scale(2.6); cursor: zoom-out; touch-action: none; }
     .product-showcase-row {
       display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
     }
@@ -328,6 +334,9 @@
       transition: border-color var(--transition);
     }
     .pd-badge:hover { border-color: var(--text-muted); }
+    a.pd-badge { text-decoration: none; color: inherit; }
+    .pd-badge svg.pd-badge-svg { width: 30px; height: 30px; color: var(--text-muted); opacity: .8; transition: opacity var(--transition), color var(--transition); }
+    .pd-badge:hover svg.pd-badge-svg { opacity: 1; color: var(--accent); }
     .pd-badge svg { width: 14px; height: 14px; color: var(--text-light); }
     .pd-badge-icon { width: 38px; height: 38px; object-fit: contain; opacity: 0.75; transition: opacity var(--transition); }
     .pd-badge:hover .pd-badge-icon { opacity: 1; }
@@ -550,10 +559,49 @@
             </div>
           </div>
 
-          <!-- ── TRUST BADGES ──
-               KEEP YOUR EXISTING <div class="pd-badges"> ... </div> BLOCK EXACTLY AS IT IS
-               IN YOUR CURRENT product.html (it holds the base64 icons, which are too large
-               to reproduce here). Paste it in place of this comment. -->
+          <!-- ── TRUST BADGES ── (edit the label text of any badge below) -->
+          <div class="pd-badges">
+            <div class="pd-badge">
+              <svg class="pd-badge-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9l4-6h8l4 6-8 11L4 9z"/><path d="M4 9h16"/></svg>
+              <span>Superior<br>Craftsmanship</span>
+            </div>
+            <div class="pd-badge">
+              <svg class="pd-badge-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M9 13.5L8 21l4-2 4 2-1-7.5"/></svg>
+              <span>High Quality<br>Standards</span>
+            </div>
+            <div class="pd-badge">
+              <svg class="pd-badge-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5z"/><path d="M8 10h8"/></svg>
+              <span>Free<br>Consultation</span>
+            </div>
+            <div class="pd-badge">
+              <svg class="pd-badge-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15z"/><path d="M5 19l8-8"/></svg>
+              <span>Ethically<br>Sourced</span>
+            </div>
+            <div class="pd-badge">
+              <svg class="pd-badge-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v14l-6-3-6 3V3z"/><path d="M9 8l2 2 4-4"/></svg>
+              <span>IGI Certification<br>Available</span>
+            </div>
+            <div class="pd-badge">
+              <svg class="pd-badge-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1z"/><path d="M14 7l3 3"/></svg>
+              <span>Customizations<br>Welcome</span>
+            </div>
+            <div class="pd-badge">
+              <svg class="pd-badge-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l5 8-5 3-5-3 5-8z"/><path d="M12 14v7"/><path d="M8 21h8"/></svg>
+              <span>Free<br>Engraving</span>
+            </div>
+            <div class="pd-badge">
+              <svg class="pd-badge-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
+              <span>Ships<br>Globally</span>
+            </div>
+            <div class="pd-badge">
+              <svg class="pd-badge-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4V7z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>
+              <span>Secured<br>Delivery</span>
+            </div>
+            <div class="pd-badge">
+              <svg class="pd-badge-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l9-9h8v8l-9 9-8-8z"/><circle cx="15.5" cy="8.5" r="1.2"/></svg>
+              <span>Wholesalers'<br>Advantage</span>
+            </div>
+          </div>
 
           <!-- Hidden details grid (kept for script.js — feeds price-breakdown sub-labels) -->
           <div class="product-details-section" data-product-details-section style="display:none">
@@ -1104,6 +1152,8 @@
       pdRefreshCartButtonState(product);
     }
 
+    // Full-screen viewer: Model Showcase, Spotlight View and the extra images only.
+    // The main picture (White / Yellow / Rose / Multi-Tone) has its own click-to-magnify below.
     function pdWireLightbox() {
       const box = document.querySelector('[data-pd-lightbox]');
       const boxImg = document.querySelector('[data-pd-lightbox-img]');
@@ -1124,12 +1174,49 @@
       };
 
       document.addEventListener('click', (e) => {
-        const img = e.target.closest('.product-main-image img, .showcase-item img');
+        const img = e.target.closest('.showcase-item img');
         if (img) open(img.dataset.full || img.src, img.alt);
       });
       box.addEventListener('click', close);
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && box.classList.contains('is-open')) close();
+      });
+    }
+
+    // Main image: click magnifies only the spot clicked; the magnified area follows the cursor
+    // (or the finger while dragging). Click again, move the mouse off the image, or press Esc to return to normal.
+    // The zoom class lives on the <img> itself, so changing metal colour (which swaps the image) resets it automatically.
+    function pdWireMainZoom() {
+      if (document.body.dataset.pdZoomWired) return;
+      document.body.dataset.pdZoomWired = '1';
+      const SEL = '.product-main-image img';
+      const origin = (img, e) => {
+        const r = img.parentElement.getBoundingClientRect();   // the unscaled frame
+        const x = Math.min(100, Math.max(0, (e.clientX - r.left) / r.width * 100));
+        const y = Math.min(100, Math.max(0, (e.clientY - r.top) / r.height * 100));
+        img.style.transformOrigin = x + '% ' + y + '%';
+      };
+      const zoomOut = (img) => { img.classList.remove('is-zoomed'); img.style.transformOrigin = ''; };
+
+      document.addEventListener('click', (e) => {
+        const img = e.target.closest(SEL);
+        if (!img) return;
+        if (img.classList.contains('is-zoomed')) { zoomOut(img); return; }
+        if (img.dataset.full && img.src !== img.dataset.full) img.src = img.dataset.full;   // sharper 2400px version
+        origin(img, e);
+        img.classList.add('is-zoomed');
+      });
+      document.addEventListener('pointermove', (e) => {
+        const img = document.querySelector(SEL + '.is-zoomed');
+        if (img && e.target.closest('.product-main-image')) origin(img, e);
+      });
+      document.addEventListener('pointerout', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const img = e.target.closest && e.target.closest(SEL);
+        if (img && !img.parentElement.contains(e.relatedTarget)) zoomOut(img);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') document.querySelectorAll(SEL + '.is-zoomed').forEach(zoomOut);
       });
     }
 
@@ -1415,6 +1502,7 @@
       pdWirePrevNext(_lastLoadedProduct);
       pdWireMetalSwatches(_lastLoadedProduct);
       pdWireLightbox();
+      pdWireMainZoom();
       pdRenderExtraImages(_lastLoadedProduct);
       pdRenderMatchingSets(_lastLoadedProduct);
       await runProductPricing(_lastLoadedProduct);
