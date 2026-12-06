@@ -428,6 +428,11 @@
   .labour-section-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);background:var(--bg);}
   .labour-section-title{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--text-muted);}
   .labour-section-sub{font-size:11px;letter-spacing:.06em;color:var(--text-muted);margin-left:6px;}
+  .labour-divider{display:flex;align-items:center;gap:10px;margin:6px 0 12px;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--text);}
+  .labour-divider small{font-weight:500;letter-spacing:.02em;color:var(--text-muted);font-size:11px;}
+  .labour-divider::after{content:"";flex:1;height:1px;background:var(--border);}
+  .labour-cost-section{border-left:3px solid var(--accent);}
+  .labour-badge{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;letter-spacing:.06em;background:var(--accent);color:#0f0f0f;}
   .labour-table-wrap{overflow-x:auto;}
   .labour-table{width:100%;border-collapse:collapse;font-size:13px;}
   .labour-table thead th{font-size:10px;font-weight:700;letter-spacing:.07em;color:var(--text-muted);padding:10px 14px;border-bottom:1px solid var(--border);background:var(--bg);white-space:nowrap;}
@@ -865,6 +870,8 @@
     </div>
     <div class="sub-panel" id="sub-labour">
 
+      <div class="labour-divider">SELLING RATES <small>— applied to product prices and shown on the website</small></div>
+
       <!-- SETTING CHARGES -->
       <div class="labour-section">
         <div class="labour-section-header">
@@ -972,6 +979,120 @@
           </div>
         </div>
         <div class="labour-making-hint">Enter rates in INR — they are divided by the USD currency rate to give USD. Cost = Rate × Total Diamond Ct Wt — if result is less than Minimum Flat Charge, Minimum is applied instead</div>
+      </div>
+
+      <div class="labour-divider" style="margin-top:28px">COST RATES <small>— internal only, never shown on the website</small></div>
+
+      <!-- COST: SETTING CHARGES -->
+      <div class="labour-section labour-cost-section">
+        <div class="labour-section-header">
+          <div>
+            <span class="labour-section-title">SETTING COST</span>
+            <span class="labour-section-sub">— COST PER STONE</span>
+            <span class="labour-badge">BACKEND ONLY</span>
+          </div>
+          <button class="btn btn-sm" style="background:var(--accent);color:#0f0f0f" onclick="addCostSettingRow()">+ ADD ROW</button>
+        </div>
+        <div class="labour-table-wrap">
+          <table class="labour-table">
+            <thead><tr>
+              <th>SETTING TYPE</th>
+              <th>STONE TYPE</th>
+              <th style="text-align:right">COST (USD / STONE)</th>
+              <th>BASIS</th>
+              <th style="width:32px"></th>
+            </tr></thead>
+            <tbody id="cost-setting-tbody"><tr><td colspan="5" class="state-msg">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- COST: MAKING CHARGES -->
+      <div class="labour-section labour-cost-section">
+        <div class="labour-section-header">
+          <div>
+            <span class="labour-section-title">MAKING COST</span>
+            <span class="labour-section-sub">— COST RATE × NET METAL WEIGHT</span>
+            <span class="labour-badge">BACKEND ONLY</span>
+          </div>
+        </div>
+        <div class="labour-making-metal">GOLD (18K / 14K / 10K) — WITH DIAMONDS / STONES</div>
+        <div class="labour-making-row">
+          <div class="labour-making-field">
+            <label>Cost Rate (INR / gram)</label>
+            <input type="number" id="cost-making-rate-gold-stone" step="0.01" placeholder="0" oninput="labourUsdPreview()" onchange="saveCostMakingRate('gold-stone')" />
+            <div class="labour-usd-note" id="cost-making-rate-gold-stone-usd">= — USD / gram</div>
+          </div>
+          <div class="labour-making-field">
+            <label>Minimum Flat Cost (INR)</label>
+            <input type="number" id="cost-making-min-gold-stone" step="0.01" placeholder="0" oninput="labourUsdPreview()" onchange="saveCostMakingMin('gold-stone')" />
+            <div class="labour-usd-note" id="cost-making-min-gold-stone-usd">= — USD</div>
+          </div>
+        </div>
+        <div class="labour-making-metal">GOLD (18K / 14K / 10K) — PLAIN METAL (NO STONES)</div>
+        <div class="labour-making-row">
+          <div class="labour-making-field">
+            <label>Cost Rate (INR / gram)</label>
+            <input type="number" id="cost-making-rate-gold-plain" step="0.01" placeholder="0" oninput="labourUsdPreview()" onchange="saveCostMakingRate('gold-plain')" />
+            <div class="labour-usd-note" id="cost-making-rate-gold-plain-usd">= — USD / gram</div>
+          </div>
+          <div class="labour-making-field">
+            <label>Minimum Flat Cost (INR)</label>
+            <input type="number" id="cost-making-min-gold-plain" step="0.01" placeholder="0" oninput="labourUsdPreview()" onchange="saveCostMakingMin('gold-plain')" />
+            <div class="labour-usd-note" id="cost-making-min-gold-plain-usd">= — USD</div>
+          </div>
+        </div>
+        <div class="labour-making-metal">SILVER (925) — WITH DIAMONDS / STONES</div>
+        <div class="labour-making-row">
+          <div class="labour-making-field">
+            <label>Cost Rate (INR / gram)</label>
+            <input type="number" id="cost-making-rate-silver-stone" step="0.01" placeholder="0" oninput="labourUsdPreview()" onchange="saveCostMakingRate('silver-stone')" />
+            <div class="labour-usd-note" id="cost-making-rate-silver-stone-usd">= — USD / gram</div>
+          </div>
+          <div class="labour-making-field">
+            <label>Minimum Flat Cost (INR)</label>
+            <input type="number" id="cost-making-min-silver-stone" step="0.01" placeholder="0" oninput="labourUsdPreview()" onchange="saveCostMakingMin('silver-stone')" />
+            <div class="labour-usd-note" id="cost-making-min-silver-stone-usd">= — USD</div>
+          </div>
+        </div>
+        <div class="labour-making-metal">SILVER (925) — PLAIN METAL (NO STONES)</div>
+        <div class="labour-making-row">
+          <div class="labour-making-field">
+            <label>Cost Rate (INR / gram)</label>
+            <input type="number" id="cost-making-rate-silver-plain" step="0.01" placeholder="0" oninput="labourUsdPreview()" onchange="saveCostMakingRate('silver-plain')" />
+            <div class="labour-usd-note" id="cost-making-rate-silver-plain-usd">= — USD / gram</div>
+          </div>
+          <div class="labour-making-field">
+            <label>Minimum Flat Cost (INR)</label>
+            <input type="number" id="cost-making-min-silver-plain" step="0.01" placeholder="0" oninput="labourUsdPreview()" onchange="saveCostMakingMin('silver-plain')" />
+            <div class="labour-usd-note" id="cost-making-min-silver-plain-usd">= — USD</div>
+          </div>
+        </div>
+        <div class="labour-making-hint">Your own cost of making, in INR (divided by the USD currency rate for USD). Cost = Cost Rate × Net Weight (g), raised to the Minimum Flat Cost if lower. These figures are kept in the backend only and do not change any price on the website.</div>
+      </div>
+
+      <!-- COST: CERTIFICATION CHARGES -->
+      <div class="labour-section labour-cost-section">
+        <div class="labour-section-header">
+          <div>
+            <span class="labour-section-title">CERTIFICATION COST</span>
+            <span class="labour-section-sub">— COST RATE × DIAMOND CARAT WEIGHT</span>
+            <span class="labour-badge">BACKEND ONLY</span>
+          </div>
+        </div>
+        <div class="labour-making-row">
+          <div class="labour-making-field">
+            <label>Cost Rate (INR / carat)</label>
+            <input type="number" id="cost-cert-rate" step="0.01" placeholder="0" oninput="labourUsdPreview()" onchange="saveCostCertRate()" />
+            <div class="labour-usd-note" id="cost-cert-rate-usd">= — USD / carat</div>
+          </div>
+          <div class="labour-making-field">
+            <label>Minimum Flat Cost (INR)</label>
+            <input type="number" id="cost-cert-min" step="0.01" placeholder="0" oninput="labourUsdPreview()" onchange="saveCostCertMin()" />
+            <div class="labour-usd-note" id="cost-cert-min-usd">= — USD</div>
+          </div>
+        </div>
+        <div class="labour-making-hint">Your own cost of certification, in INR. Kept in the backend only; it does not change the certification price customers see.</div>
       </div>
 
     </div>
@@ -6085,6 +6206,14 @@ const LC_MAKING_MIN  = "__making_min_inr__";             // legacy shared key
 const LC_MAKING_RATE_METAL = { "gold-stone":"__making_rate_inr_gold__", "gold-plain":"__making_rate_inr_gold_plain__", "silver-stone":"__making_rate_inr_silver__", "silver-plain":"__making_rate_inr_silver_plain__" };
 const LC_MAKING_MIN_METAL  = { "gold-stone":"__making_min_inr_gold__",  "gold-plain":"__making_min_inr_gold_plain__",  "silver-stone":"__making_min_inr_silver__",  "silver-plain":"__making_min_inr_silver_plain__" };
 const LC_MAKING_CASES = Object.keys(LC_MAKING_RATE_METAL);
+
+// COST rates (the shop's own cost, backend only). Stored in the same table under their own "__cost_" keys, so they never mix with
+// the selling rates above and the website ignores them.
+const LC_COST_SETTING = "__cost_setting__";
+const LC_COST_MAKING_RATE = { "gold-stone":"__cost_making_rate_inr_gold__", "gold-plain":"__cost_making_rate_inr_gold_plain__", "silver-stone":"__cost_making_rate_inr_silver__", "silver-plain":"__cost_making_rate_inr_silver_plain__" };
+const LC_COST_MAKING_MIN  = { "gold-stone":"__cost_making_min_inr_gold__",  "gold-plain":"__cost_making_min_inr_gold_plain__",  "silver-stone":"__cost_making_min_inr_silver__",  "silver-plain":"__cost_making_min_inr_silver_plain__" };
+const LC_COST_CERT_RATE = "__cost_cert_rate_inr__";
+const LC_COST_CERT_MIN  = "__cost_cert_min_inr__";
 const LC_CERT_RATE   = "__cert_rate_inr__";
 const LC_CERT_MIN    = "__cert_min_inr__";
 // Legacy USD-entered keys — no longer used, kept only so old rows stay hidden from the setting list
@@ -6108,6 +6237,12 @@ function labourUsdPreview(){
   });
   set("cert-rate","cert-rate-usd","USD / carat");
   set("cert-min","cert-min-usd","USD");
+  LC_MAKING_CASES.forEach(m=>{
+    set("cost-making-rate-"+m,"cost-making-rate-"+m+"-usd","USD / gram");
+    set("cost-making-min-"+m,"cost-making-min-"+m+"-usd","USD");
+  });
+  set("cost-cert-rate","cost-cert-rate-usd","USD / carat");
+  set("cost-cert-min","cost-cert-min-usd","USD");
 }
 
 // Reserved metal_types.quality keys used to persist the raw troy-oz base
@@ -6120,7 +6255,9 @@ const METAL_BASE_SILVER_KEY = "__base_troy_oz_silver__";
 function renderLabourPanel(){
   // Setting rows = all labour_charges except reserved singleton keys
   const reserved = [LC_MAKING_RATE, LC_MAKING_MIN, ...Object.values(LC_MAKING_RATE_METAL), ...Object.values(LC_MAKING_MIN_METAL), LC_CERT_RATE, LC_CERT_MIN, ...LC_LEGACY_KEYS];
-  const settingRows = allLabour.filter(r => !reserved.includes(r.category));
+  const costReserved = [...Object.values(LC_COST_MAKING_RATE), ...Object.values(LC_COST_MAKING_MIN), LC_COST_CERT_RATE, LC_COST_CERT_MIN];
+  const settingRows = allLabour.filter(r => !reserved.includes(r.category) && !costReserved.includes(r.category) && r.category!==LC_COST_SETTING);
+  renderCostSettingRows();
   const tbody = document.getElementById("setting-tbody");
   if(!tbody) return;
 
@@ -6155,6 +6292,15 @@ function renderLabourPanel(){
   if(el("cert-rate"))   el("cert-rate").value   = certRate?.charge   ?? "";
   const certMin = allLabour.find(r=>r.category===LC_CERT_MIN);
   if(el("cert-min"))    el("cert-min").value    = certMin?.charge    ?? "";
+  LC_MAKING_CASES.forEach(m=>{
+    const r = allLabour.find(x=>x.category===LC_COST_MAKING_RATE[m]);
+    const n = allLabour.find(x=>x.category===LC_COST_MAKING_MIN[m]);
+    if(el("cost-making-rate-"+m)) el("cost-making-rate-"+m).value = r?.charge ?? "";
+    if(el("cost-making-min-"+m))  el("cost-making-min-"+m).value  = n?.charge ?? "";
+  });
+  const cCertRate = allLabour.find(r=>r.category===LC_COST_CERT_RATE), cCertMin = allLabour.find(r=>r.category===LC_COST_CERT_MIN);
+  if(el("cost-cert-rate")) el("cost-cert-rate").value = cCertRate?.charge ?? "";
+  if(el("cost-cert-min"))  el("cost-cert-min").value  = cCertMin?.charge  ?? "";
   labourUsdPreview();
 }
 
@@ -6204,6 +6350,37 @@ function saveMakingRate(m){ const v=parseFloat(document.getElementById("making-r
 function saveMakingMin(m){  const v=parseFloat(document.getElementById("making-min-"+m).value)||0;  saveSingleton(LC_MAKING_MIN_METAL[m],v); }
 function saveCertRate(){   const v=parseFloat(document.getElementById("cert-rate").value)||0;   saveSingleton(LC_CERT_RATE,v); }
 function saveCertMin(){    const v=parseFloat(document.getElementById("cert-min").value)||0;    saveSingleton(LC_CERT_MIN,v); }
+
+// ── COST RATES (backend only) ──
+function renderCostSettingRows(){
+  const tbody = document.getElementById("cost-setting-tbody");
+  if(!tbody) return;
+  const rows = allLabour.filter(r => r.category===LC_COST_SETTING);
+  tbody.innerHTML = rows.length===0
+    ? `<tr><td colspan="5" class="state-msg">No setting costs yet. Click + ADD ROW.</td></tr>`
+    : rows.map(r=>`
+      <tr data-id="${r.id}">
+        <td><input class="labour-input" value="${esc(r.description||"")}" placeholder="e.g. Prong"
+          onchange="updateSettingField(${r.id},'description',this.value)" /></td>
+        <td><input class="labour-input" value="${esc(r.currency||"")}" placeholder="e.g. Diamond"
+          onchange="updateSettingField(${r.id},'currency',this.value)" /></td>
+        <td><input class="labour-input labour-input-rate" type="number" step="0.01" value="${r.charge??""}"
+          onchange="updateSettingField(${r.id},'charge',parseFloat(this.value)||0)" /></td>
+        <td><span class="labour-basis">Per stone</span></td>
+        <td><button class="labour-del" onclick="deleteSettingRow(${r.id})" title="Remove">×</button></td>
+      </tr>`).join("");
+}
+async function addCostSettingRow(){
+  try{
+    const r = await sb("labour_charges","POST",{category:LC_COST_SETTING,description:"",currency:"Diamond",charge:0});
+    allLabour.push(Array.isArray(r)?r[0]:r);
+    renderLabourPanel();
+  }catch(e){ toast("Error adding row: "+e.message,"error"); }
+}
+function saveCostMakingRate(m){ const v=parseFloat(document.getElementById("cost-making-rate-"+m).value)||0; saveSingleton(LC_COST_MAKING_RATE[m],v); }
+function saveCostMakingMin(m){  const v=parseFloat(document.getElementById("cost-making-min-"+m).value)||0;  saveSingleton(LC_COST_MAKING_MIN[m],v); }
+function saveCostCertRate(){    const v=parseFloat(document.getElementById("cost-cert-rate").value)||0;      saveSingleton(LC_COST_CERT_RATE,v); }
+function saveCostCertMin(){     const v=parseFloat(document.getElementById("cost-cert-min").value)||0;       saveSingleton(LC_COST_CERT_MIN,v); }
 
 // ── END LABOUR RATES PANEL ───────────────────────────────────────────────────
 
