@@ -896,33 +896,59 @@
             <span class="labour-section-sub">— RATE × NET METAL WEIGHT</span>
           </div>
         </div>
-        <div class="labour-making-metal">GOLD (18K / 14K / 10K)</div>
+        <div class="labour-making-metal">GOLD (18K / 14K / 10K) — WITH DIAMONDS / STONES</div>
         <div class="labour-making-row">
           <div class="labour-making-field">
             <label>Rate (INR / gram)</label>
-            <input type="number" id="making-rate-gold" step="0.01" placeholder="0" oninput="labourUsdPreview()" onchange="saveMakingRate('gold')" />
-            <div class="labour-usd-note" id="making-rate-gold-usd">= — USD / gram</div>
+            <input type="number" id="making-rate-gold-stone" step="0.01" placeholder="0" oninput="labourUsdPreview()" onchange="saveMakingRate('gold-stone')" />
+            <div class="labour-usd-note" id="making-rate-gold-stone-usd">= — USD / gram</div>
           </div>
           <div class="labour-making-field">
             <label>Minimum Flat Charge (INR)</label>
-            <input type="number" id="making-min-gold" step="0.01" placeholder="0" oninput="labourUsdPreview()" onchange="saveMakingMin('gold')" />
-            <div class="labour-usd-note" id="making-min-gold-usd">= — USD</div>
+            <input type="number" id="making-min-gold-stone" step="0.01" placeholder="0" oninput="labourUsdPreview()" onchange="saveMakingMin('gold-stone')" />
+            <div class="labour-usd-note" id="making-min-gold-stone-usd">= — USD</div>
           </div>
         </div>
-        <div class="labour-making-metal">SILVER (925)</div>
+        <div class="labour-making-metal">GOLD (18K / 14K / 10K) — PLAIN METAL (NO STONES)</div>
         <div class="labour-making-row">
           <div class="labour-making-field">
             <label>Rate (INR / gram)</label>
-            <input type="number" id="making-rate-silver" step="0.01" placeholder="0" oninput="labourUsdPreview()" onchange="saveMakingRate('silver')" />
-            <div class="labour-usd-note" id="making-rate-silver-usd">= — USD / gram</div>
+            <input type="number" id="making-rate-gold-plain" step="0.01" placeholder="0" oninput="labourUsdPreview()" onchange="saveMakingRate('gold-plain')" />
+            <div class="labour-usd-note" id="making-rate-gold-plain-usd">= — USD / gram</div>
           </div>
           <div class="labour-making-field">
             <label>Minimum Flat Charge (INR)</label>
-            <input type="number" id="making-min-silver" step="0.01" placeholder="0" oninput="labourUsdPreview()" onchange="saveMakingMin('silver')" />
-            <div class="labour-usd-note" id="making-min-silver-usd">= — USD</div>
+            <input type="number" id="making-min-gold-plain" step="0.01" placeholder="0" oninput="labourUsdPreview()" onchange="saveMakingMin('gold-plain')" />
+            <div class="labour-usd-note" id="making-min-gold-plain-usd">= — USD</div>
           </div>
         </div>
-        <div class="labour-making-hint">Enter rates in INR — they are divided by the USD currency rate to give USD. Cost = Rate × Net Weight (g) — if result is less than Minimum Flat Charge, Minimum is applied instead</div>
+        <div class="labour-making-metal">SILVER (925) — WITH DIAMONDS / STONES</div>
+        <div class="labour-making-row">
+          <div class="labour-making-field">
+            <label>Rate (INR / gram)</label>
+            <input type="number" id="making-rate-silver-stone" step="0.01" placeholder="0" oninput="labourUsdPreview()" onchange="saveMakingRate('silver-stone')" />
+            <div class="labour-usd-note" id="making-rate-silver-stone-usd">= — USD / gram</div>
+          </div>
+          <div class="labour-making-field">
+            <label>Minimum Flat Charge (INR)</label>
+            <input type="number" id="making-min-silver-stone" step="0.01" placeholder="0" oninput="labourUsdPreview()" onchange="saveMakingMin('silver-stone')" />
+            <div class="labour-usd-note" id="making-min-silver-stone-usd">= — USD</div>
+          </div>
+        </div>
+        <div class="labour-making-metal">SILVER (925) — PLAIN METAL (NO STONES)</div>
+        <div class="labour-making-row">
+          <div class="labour-making-field">
+            <label>Rate (INR / gram)</label>
+            <input type="number" id="making-rate-silver-plain" step="0.01" placeholder="0" oninput="labourUsdPreview()" onchange="saveMakingRate('silver-plain')" />
+            <div class="labour-usd-note" id="making-rate-silver-plain-usd">= — USD / gram</div>
+          </div>
+          <div class="labour-making-field">
+            <label>Minimum Flat Charge (INR)</label>
+            <input type="number" id="making-min-silver-plain" step="0.01" placeholder="0" oninput="labourUsdPreview()" onchange="saveMakingMin('silver-plain')" />
+            <div class="labour-usd-note" id="making-min-silver-plain-usd">= — USD</div>
+          </div>
+        </div>
+        <div class="labour-making-hint">Enter rates in INR — they are divided by the USD currency rate to give USD. Cost = Rate × Net Weight (g) — if result is less than Minimum Flat Charge, Minimum is applied instead. A product with no stones uses the Plain Metal rate; leave the Plain Metal fields empty to use the With Stones rate for plain products too.</div>
       </div>
 
       <!-- CERTIFICATION CHARGES -->
@@ -6054,8 +6080,11 @@ function getStoneDerivedRates(rateINR, stone){
 // (and shown as the starting value) until gold/silver values are saved.
 const LC_MAKING_RATE = "__making_rate_inr__";            // legacy shared key
 const LC_MAKING_MIN  = "__making_min_inr__";             // legacy shared key
-const LC_MAKING_RATE_METAL = { gold:"__making_rate_inr_gold__", silver:"__making_rate_inr_silver__" };
-const LC_MAKING_MIN_METAL  = { gold:"__making_min_inr_gold__",  silver:"__making_min_inr_silver__" };
+// Making charges are kept for four cases: gold / silver, each for products WITH diamonds / stones and for PLAIN metal products (no stones).
+// The "stone" keys are the original gold / silver keys, so rates saved earlier carry over unchanged as the with-stones rates.
+const LC_MAKING_RATE_METAL = { "gold-stone":"__making_rate_inr_gold__", "gold-plain":"__making_rate_inr_gold_plain__", "silver-stone":"__making_rate_inr_silver__", "silver-plain":"__making_rate_inr_silver_plain__" };
+const LC_MAKING_MIN_METAL  = { "gold-stone":"__making_min_inr_gold__",  "gold-plain":"__making_min_inr_gold_plain__",  "silver-stone":"__making_min_inr_silver__",  "silver-plain":"__making_min_inr_silver_plain__" };
+const LC_MAKING_CASES = Object.keys(LC_MAKING_RATE_METAL);
 const LC_CERT_RATE   = "__cert_rate_inr__";
 const LC_CERT_MIN    = "__cert_min_inr__";
 // Legacy USD-entered keys — no longer used, kept only so old rows stay hidden from the setting list
@@ -6073,7 +6102,7 @@ function labourUsdPreview(){
     const v=parseFloat(i.value);
     o.textContent = (fx>0 && !isNaN(v)) ? "= "+(v/fx).toFixed(4)+" "+suffix : "= — "+suffix;
   };
-  ["gold","silver"].forEach(m=>{
+  LC_MAKING_CASES.forEach(m=>{
     set("making-rate-"+m,"making-rate-"+m+"-usd","USD / gram");
     set("making-min-"+m,"making-min-"+m+"-usd","USD");
   });
@@ -6116,9 +6145,10 @@ function renderLabourPanel(){
   const sharedMin  = allLabour.find(r=>r.category===LC_MAKING_MIN);
   const certRate   = allLabour.find(r=>r.category===LC_CERT_RATE);
   const el = id => document.getElementById(id);
-  ["gold","silver"].forEach(m=>{
-    const r = allLabour.find(x=>x.category===LC_MAKING_RATE_METAL[m]) || sharedRate;
-    const n = allLabour.find(x=>x.category===LC_MAKING_MIN_METAL[m])  || sharedMin;
+  LC_MAKING_CASES.forEach(m=>{
+    const plain = m.endsWith("-plain");        // plain-metal rates have no older value to fall back on: empty = use the with-stones rate
+    const r = allLabour.find(x=>x.category===LC_MAKING_RATE_METAL[m]) || (plain ? null : sharedRate);
+    const n = allLabour.find(x=>x.category===LC_MAKING_MIN_METAL[m])  || (plain ? null : sharedMin);
     if(el("making-rate-"+m)) el("making-rate-"+m).value = r?.charge ?? "";
     if(el("making-min-"+m))  el("making-min-"+m).value  = n?.charge ?? "";
   });
