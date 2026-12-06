@@ -2691,7 +2691,8 @@ function cdCalc(M, product, selectedMetal, dia, currency, mode){
     let perCt;
     if(cost){
       perCt = Number(stoneRec.rate_inr || 0) || Number(stoneRec.rate_usd || 0) * inrPerUSD;       // Rate / ct
-      if(!perCt) flags.push("No Rate / ct: " + stoneRec.type + " " + (stoneRec.shape || ""));
+      // only an issue when the stone is sold at a price but has no Rate / ct; zero on both sides is not an error
+      if(!perCt && Number(stoneRec.price_inr || stoneRec.rate_inr || 0) > 0) flags.push("No Rate / ct: " + stoneRec.type + " " + (stoneRec.shape || ""));
     } else {
       perCt = Number(stoneRec.price_inr || stoneRec.rate_inr || 0);                                  // Price / ct (margin included)
     }
@@ -2713,33 +2714,36 @@ function cdCalc(M, product, selectedMetal, dia, currency, mode){
     if(!cost){ if(labRec) settingUSD += pcs * Number(labRec.charge || 0); return; }
     if(!labRec) return;
     const c = labourCost.find(x => x.ref_id === labRec.id);
-    if(!c) flags.push("Setting cost not set: " + row.setting_type); else settingUSD += pcs * Number(c.charge || 0);
+    if(!c){ if(Number(labRec.charge || 0) > 0) flags.push("Setting cost not set: " + row.setting_type); }   // nothing to flag when the selling charge is zero too
+    else settingUSD += pcs * Number(c.charge || 0);
   });
 
+  // selling making charge (identical to the website); also tells us whether making is charged at all
+  const makingRateRec = metalIsSilver
+    ? (labour.find(l => l.category === "__making_rate_silver__") || labour.find(l => l.category === "__making_rate__"))
+    : (labour.find(l => l.category === "__making_rate_gold__") || labour.find(l => l.category === "__making_rate__"));
+  const makingMinRec = metalIsSilver
+    ? (labour.find(l => l.category === "__making_min_silver__") || labour.find(l => l.category === "__making_min__"))
+    : (labour.find(l => l.category === "__making_min_gold__") || labour.find(l => l.category === "__making_min__"));
+  const _mk = suffix => {
+    const plainKey = "__making_" + suffix + "_inr_" + metalWord + "_plain__";
+    const metalKey = "__making_" + suffix + "_inr_" + metalWord + "__";
+    const sharedKey = "__making_" + suffix + "_inr__";
+    return (!hasStones && labour.find(l => l.category === plainKey)) || labour.find(l => l.category === metalKey) || labour.find(l => l.category === sharedKey);
+  };
+  const sRateInr = _mk("rate"), sMinInr = _mk("min");
+  const sellRateUSD = sRateInr ? Number(sRateInr.charge || 0) / inrPerUSD : Number(makingRateRec && makingRateRec.charge || 0);
+  const sellMinUSD = sMinInr ? Number(sMinInr.charge || 0) / inrPerUSD : Number(makingMinRec && makingMinRec.charge || 0);
   if(!cost){
-    const makingRateRec = metalIsSilver
-      ? (labour.find(l => l.category === "__making_rate_silver__") || labour.find(l => l.category === "__making_rate__"))
-      : (labour.find(l => l.category === "__making_rate_gold__") || labour.find(l => l.category === "__making_rate__"));
-    const makingMinRec = metalIsSilver
-      ? (labour.find(l => l.category === "__making_min_silver__") || labour.find(l => l.category === "__making_min__"))
-      : (labour.find(l => l.category === "__making_min_gold__") || labour.find(l => l.category === "__making_min__"));
-    const _mk = suffix => {
-      const plainKey = "__making_" + suffix + "_inr_" + metalWord + "_plain__";
-      const metalKey = "__making_" + suffix + "_inr_" + metalWord + "__";
-      const sharedKey = "__making_" + suffix + "_inr__";
-      return (!hasStones && labour.find(l => l.category === plainKey)) || labour.find(l => l.category === metalKey) || labour.find(l => l.category === sharedKey);
-    };
-    const rateInr = _mk("rate"), minInr = _mk("min");
-    const rateUSD = rateInr ? Number(rateInr.charge || 0) / inrPerUSD : Number(makingRateRec && makingRateRec.charge || 0);
-    const minUSD = minInr ? Number(minInr.charge || 0) / inrPerUSD : Number(makingMinRec && makingMinRec.charge || 0);
-    const calc = rateUSD * netWeightG;
-    makingUSD = calc > 0 ? Math.max(calc, minUSD) : 0;
+    const calc = sellRateUSD * netWeightG;
+    makingUSD = calc > 0 ? Math.max(calc, sellMinUSD) : 0;
   } else {
     const costRec = key => labourCost.find(c => c.category === key && (c.ref_id == null));
     const pick = (stoneKey, plainKey) => (!hasStones && costRec(plainKey)) || costRec(stoneKey);
     const rateRec = pick(LC_MAKING_RATE_METAL[metalWord + "-stone"], LC_MAKING_RATE_METAL[metalWord + "-plain"]);
     const minRec  = pick(LC_MAKING_MIN_METAL[metalWord + "-stone"],  LC_MAKING_MIN_METAL[metalWord + "-plain"]);
-    if(netWeightG && !rateRec) flags.push("Making cost not set (" + metalWord + ", " + (hasStones ? "with stones" : "plain metal") + ")");
+    // flag a missing making cost only when making is actually charged; zero selling and zero cost together is fine
+    if(netWeightG && !rateRec && (sellRateUSD > 0 || sellMinUSD > 0)) flags.push("Making cost not set (" + metalWord + ", " + (hasStones ? "with stones" : "plain metal") + ")");
     const rateUSD = rateRec ? Number(rateRec.charge || 0) / inrPerUSD : 0;
     const minUSD = minRec ? Number(minRec.charge || 0) / inrPerUSD : 0;
     const calc = rateUSD * netWeightG;
@@ -2869,7 +2873,7 @@ function cdCompute(p, sel){
   }
   let symbol = cdConvert(cdM, 0, "USD", sel.currency).symbol, saleTotal = null, costTotal = null;
   if(sale){ saleTotal = sale.total; costTotal = cost.total; symbol = sale.symbol; }
-  else { const f = cdFixedPrice(p, sel.currency); if(f){ saleTotal = f.amount; symbol = f.symbol; fixed = true; flags.push("Fixed price saved on the product: no metal weight to work out a cost"); } else flags.push("No price and no metal weight"); }
+  else { const f = cdFixedPrice(p, sel.currency); if(f){ saleTotal = f.amount; symbol = f.symbol; fixed = true; flags.push("Fixed price saved on the product: no metal weight to work out a cost"); } }
   const margin = (saleTotal != null && costTotal != null) ? saleTotal - costTotal : null;
   const pct = (margin != null && saleTotal > 0) ? margin / saleTotal * 100 : null;
   return { p, pick, sale, cost, saleTotal, costTotal, margin, pct, symbol, flags, fixed, attn: flags.length > 0 };
