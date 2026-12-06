@@ -2575,6 +2575,7 @@ function calcProductPrice(product, selectedMetal, selectedDiamond, currencyCode)
     const settingType = (row.setting_type || "").toLowerCase();
     if (!pcs || !settingType) return;
     const labRec = labour.find(l =>
+      !String(l.category || "").startsWith("__cost_") &&          // internal cost rows are never used in a customer price
       (l.description || l.category || "").toLowerCase() === settingType
     );
     if (labRec) settingCostUSD += pcs * Number(labRec.charge || 0);
