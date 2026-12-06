@@ -428,6 +428,45 @@
   .labour-section-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);background:var(--bg);}
   .labour-section-title{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--text-muted);}
   .labour-section-sub{font-size:11px;letter-spacing:.06em;color:var(--text-muted);margin-left:6px;}
+  /* ── Cost Desk ── */
+  .cd-wrap{padding:20px 24px 40px;}
+  .cd-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px;}
+  .cd-title{font-size:20px;font-weight:600;}
+  .cd-sub{font-size:12px;color:var(--text-muted);margin-top:4px;max-width:640px;}
+  .cd-bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;align-items:center;}
+  .cd-bar select,.cd-bar input[type=search]{padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text);font-size:13px;min-width:150px;}
+  .cd-bar input[type=search]{min-width:220px;}
+  .cd-check{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);cursor:pointer;}
+  .cd-summary{display:flex;flex-wrap:wrap;gap:18px;align-items:center;font-size:12px;color:var(--text-muted);padding:10px 14px;margin:6px 0 16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);}
+  .cd-summary b{color:var(--text);}
+  .cd-summary .cd-warn,.cd-summary .cd-warn b{color:var(--danger);}
+  .cd-summary .cd-note{margin-left:auto;font-size:11px;}
+  .cd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;}
+  .cd-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;}
+  .cd-card.off{opacity:.6;}
+  .cd-img{aspect-ratio:1/1;background:var(--surface2);}
+  .cd-img img{width:100%;height:100%;object-fit:cover;display:block;}
+  .cd-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;}
+  .cd-name{font-size:14px;font-weight:600;}
+  .cd-off{font-size:9px;letter-spacing:.06em;padding:1px 6px;border-radius:8px;background:var(--surface2);color:var(--text-muted);margin-left:4px;}
+  .cd-sku{font-size:11px;color:var(--text-muted);}
+  .cd-prices{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px;}
+  .cd-pr{border:1px solid var(--border);border-radius:6px;padding:6px 8px;}
+  .cd-pr span{display:block;font-size:9px;letter-spacing:.08em;color:var(--text-muted);font-weight:700;}
+  .cd-pr b{font-size:14px;font-weight:600;}
+  .cd-pr.cost{border-style:dashed;background:var(--bg);}
+  .cd-pr.pos b{color:var(--success);} .cd-pr.neg b{color:var(--danger);}
+  .cd-pr:nth-child(3){grid-column:1 / -1;}
+  .cd-details summary{cursor:pointer;font-size:12px;color:var(--accent);font-weight:600;margin-top:2px;}
+  .cd-brk{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px;}
+  .cd-brk th{font-size:10px;letter-spacing:.06em;color:var(--text-muted);text-align:right;padding:3px 4px;font-weight:600;}
+  .cd-brk td{padding:3px 4px;text-align:right;border-top:1px solid var(--border);}
+  .cd-brk td:first-child,.cd-brk th:first-child{text-align:left;}
+  .cd-brk tr.t td{font-weight:700;}
+  .cd-meta{font-size:11px;color:var(--text-muted);margin-top:6px;}
+  .cd-flags{font-size:11px;color:var(--danger);display:flex;flex-direction:column;gap:2px;}
+  .cd-pager{text-align:center;margin-top:18px;}
+
   .labour-divider{display:flex;align-items:center;gap:10px;margin:6px 0 12px;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--text);}
   .lm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:0;}
   .lm-col{padding:14px 18px 16px;border-right:1px solid var(--border);}
@@ -534,6 +573,7 @@
     <button class="tab-btn" data-tab="masters">Masters</button>
     <button class="tab-btn" data-tab="bulk">Bulk Upload</button>
     <button class="tab-btn" data-tab="stonereport">Stone Report</button>
+    <button class="tab-btn" data-tab="costdesk">Cost Desk</button>
   </nav>
 
   <!-- PRODUCTS -->
@@ -1439,6 +1479,39 @@
   </div>
 
 <!-- ═══════════ STONE REPORT TAB ═══════════ -->
+<div class="tab-panel" id="tab-costdesk">
+  <div class="cd-wrap">
+    <div class="cd-head">
+      <div><h2 class="cd-title">Cost Desk</h2><div class="cd-sub">Internal, admin only. Every product with its website sale price next to your cost, using the same selections as the Collections page.</div></div>
+      <button class="btn btn-sm" onclick="cdReload()">↻ Refresh</button>
+    </div>
+    <div id="cd-notice"></div>
+    <div class="cd-bar">
+      <select id="cd-metal-type" onchange="cdOnSelector('metalType',this.value)"></select>
+      <select id="cd-metal-quality" onchange="cdOnSelector('metalQuality',this.value)"></select>
+      <select id="cd-stone-type" onchange="cdOnSelector('stoneType',this.value)"></select>
+      <select id="cd-dia-color" onchange="cdOnSelector('diamondColor',this.value)"></select>
+      <select id="cd-dia-quality" onchange="cdOnSelector('diamondQuality',this.value)"></select>
+      <select id="cd-currency" onchange="cdOnSelector('currency',this.value)"></select>
+    </div>
+    <div class="cd-bar">
+      <input id="cd-search" type="search" placeholder="Search by name or SKU" oninput="cdOnFilter()" />
+      <select id="cd-type" onchange="cdOnFilter()"><option value="">All Jewelry Types</option></select>
+      <select id="cd-sort" onchange="cdOnFilter()">
+        <option value="newest">Newest</option><option value="oldest">Oldest</option><option value="sku">SKU</option>
+        <option value="sale-desc">Sale ↓</option><option value="sale-asc">Sale ↑</option>
+        <option value="cost-desc">Cost ↓</option><option value="cost-asc">Cost ↑</option>
+        <option value="margin-desc">Margin % ↓</option><option value="margin-asc">Margin % ↑</option>
+      </select>
+      <label class="cd-check"><input type="checkbox" id="cd-attn" onchange="cdOnFilter()" /> Needs attention only</label>
+      <label class="cd-check"><input type="checkbox" id="cd-inactive" onchange="cdOnFilter()" /> Include inactive</label>
+    </div>
+    <div id="cd-summary" class="cd-summary"></div>
+    <div id="cd-grid" class="cd-grid"><p class="state-msg">Open this tab to load.</p></div>
+    <div id="cd-pager" class="cd-pager"></div>
+  </div>
+</div>
+
 <div class="tab-panel" id="tab-stonereport">
   <div class="toolbar">
     <div class="toolbar-left">
@@ -2173,6 +2246,7 @@ document.querySelectorAll(".tab-btn").forEach(btn=>{
     btn.classList.add("active");
     document.getElementById("tab-"+btn.dataset.tab).classList.add("active");
     if(btn.dataset.tab==="customers") loadCustomers();
+    if(btn.dataset.tab==="costdesk") cdOpen();
   });
 });
 
@@ -2534,6 +2608,337 @@ async function sbAll(path, pageSize=1000, maxPages=10){          // PostgREST re
   }
   return out;
 }
+// ── COST DESK ENGINE ─────────────────────────────────────────────────────────
+// Prices a product two ways with ONE set of rules:
+//   mode "sale": exactly the storefront calculation (script.js calcProductPrice): metal rate x net weight, stone PRICE / ct, selling labour rates
+//   mode "cost": same metal rate and same stone sizes, but stone RATE / ct and the backend-only labour COST rates
+// M = { metals, diamSizes, stones, labour, labourCost, currencies }
+const cdNum = v => { const n = Number(v); return isNaN(n) ? 0 : n; };
+const cdIsDiamondType = t => /^(diamond|natural|lab[\s-]*grown)$/i.test(String(t || "").trim());
+function cdInrPerUsd(M){
+  const u = (M.currencies || []).find(c => c.code === "USD");
+  return u && u.rate_to_inr ? Number(u.rate_to_inr) : 83;
+}
+// amount in USD or INR -> display currency { amount, symbol }
+function cdConvert(M, amount, from, cur){
+  const inrPerUSD = cdInrPerUsd(M), rec = (M.currencies || []).find(c => c.code === cur);
+  if(from === "USD"){
+    if(cur === "USD") return { amount, symbol: "$" };
+    const inr = amount * inrPerUSD;
+    if(cur === "INR") return { amount: inr, symbol: "₹" };
+    if(rec && rec.rate_to_inr) return { amount: inr * rec.rate_to_inr, symbol: rec.symbol || cur };
+    return { amount: inr, symbol: "₹" };
+  }
+  if(cur === "INR") return { amount, symbol: "₹" };
+  const usd = amount / inrPerUSD;
+  if(cur === "USD") return { amount: usd, symbol: "$" };
+  if(rec && rec.rate_to_inr) return { amount: amount * rec.rate_to_inr, symbol: rec.symbol || cur };
+  return { amount: usd, symbol: "$" };
+}
+const CD_QUALITIES = [
+  { quality: "18K", field: "net_weight_18k", type: "Gold" },
+  { quality: "14K", field: "net_weight_14k", type: "Gold" },
+  { quality: "10K", field: "net_weight_10k", type: "Gold" },
+  { quality: "925", field: "net_weight_silver", type: "Silver" },
+];
+const cdAvailableQualities = p => CD_QUALITIES.filter(d => Number(p[d.field] || 0) > 0);
+
+function cdCalc(M, product, selectedMetal, dia, currency, mode){
+  const cost = mode === "cost";
+  const metals = M.metals || [], diamSizes = M.diamSizes || [], stoneTypes = M.stones || [], labour = M.labour || [], labourCost = M.labourCost || [];
+  const inrPerUSD = cdInrPerUsd(M), cur = currency || "USD";
+  const flags = [];
+
+  // 1. METAL: the same rate for sale and cost
+  let metalUSD = 0, netWeightG = 0;
+  if(selectedMetal && selectedMetal.quality){
+    const q = selectedMetal.quality.toUpperCase();
+    const metalRec = metals.find(m => (m.quality || "").trim().toUpperCase() === q) || metals.find(m => (m.name || "").toUpperCase().includes(q));
+    const ql = selectedMetal.quality.toLowerCase();
+    if(ql.includes("18k")) netWeightG = Number(product.net_weight_18k || 0);
+    else if(ql.includes("14k")) netWeightG = Number(product.net_weight_14k || 0);
+    else if(ql.includes("10k")) netWeightG = Number(product.net_weight_10k || 0);
+    else if(ql.includes("925") || ql.includes("silver")) netWeightG = Number(product.net_weight_silver || 0);
+    if(metalRec && metalRec.price_per_gram && netWeightG) metalUSD = Number(metalRec.price_per_gram) * netWeightG;
+  }
+
+  // 2. STONES: sale uses PRICE / ct, cost uses RATE / ct
+  let stoneINR = 0, stoneCt = 0, diamondCt = 0;
+  const stoneRows = product.product_stones || [];
+  stoneRows.forEach(row => {
+    const pcs = Number(row.pcs || 0), lenMm = Number(row.length_mm || 0), widMm = Number(row.width_mm || 0);
+    const shape = (row.shape || "").toLowerCase(), stoneType = row.stone_type || "";
+    if(!pcs || !stoneType) return;
+    const rowIsDiamond = cdIsDiamondType(stoneType);
+    let avgWtCt = 0, sizeBasis = "";
+    const dimMatch = diamSizes.find(d => (d.shape || "").toLowerCase() === shape &&
+      (lenMm ? Math.abs(Number(d.mm_length || 0) - lenMm) < 0.05 : true) &&
+      (widMm ? Math.abs(Number(d.mm_width || 0) - widMm) < 0.05 : true));
+    if(dimMatch){ avgWtCt = Number(dimMatch.avg_weight_ct || 0); sizeBasis = dimMatch.size_basis || ""; }
+    const totalWtCt = pcs * avgWtCt;
+    stoneCt += totalWtCt; if(rowIsDiamond) diamondCt += totalWtCt;
+    if(!totalWtCt){ flags.push("Stone size not found: " + stoneType + " " + (row.shape || "")); return; }
+
+    const selStoneType = rowIsDiamond ? (dia.stoneType || "").toLowerCase() : "";
+    const lookupType = selStoneType || stoneType.toLowerCase();
+    const selColor = rowIsDiamond ? (dia.color || "").toLowerCase() : "";
+    const selQuality = rowIsDiamond ? (dia.quality || "").toLowerCase() : "";
+    const stoneRec = stoneTypes.find(s => (s.type || "").toLowerCase() === lookupType && (s.shape || "").toLowerCase() === shape &&
+        (!sizeBasis || (s.size_basis || "").toLowerCase() === sizeBasis.toLowerCase()) &&
+        (!selColor || (s.color || "").toLowerCase() === selColor) && (!selQuality || (s.quality || "").toLowerCase() === selQuality))
+      || stoneTypes.find(s => (s.type || "").toLowerCase() === lookupType && (s.shape || "").toLowerCase() === shape);
+    if(!stoneRec){ flags.push("No stone rate: " + stoneType + " " + (row.shape || "")); return; }
+    let perCt;
+    if(cost){
+      perCt = Number(stoneRec.rate_inr || 0) || Number(stoneRec.rate_usd || 0) * inrPerUSD;       // Rate / ct
+      if(!perCt) flags.push("No Rate / ct: " + stoneRec.type + " " + (stoneRec.shape || ""));
+    } else {
+      perCt = Number(stoneRec.price_inr || stoneRec.rate_inr || 0);                                  // Price / ct (margin included)
+    }
+    stoneINR += totalWtCt * perCt;
+  });
+
+  // 3. LABOUR
+  const stoneLabour = row => !String(row.category || "").startsWith("__cost_");
+  const hasStones = stoneRows.some(r => Number(r.pcs || 0) > 0 && r.stone_type);
+  const qualityLower = (selectedMetal && selectedMetal.quality || "").toLowerCase();
+  const metalIsSilver = qualityLower.includes("925") || qualityLower.includes("silver");
+  const metalWord = metalIsSilver ? "silver" : "gold";
+  let settingUSD = 0, makingUSD = 0;
+
+  stoneRows.forEach(row => {
+    const pcs = Number(row.pcs || 0), settingType = (row.setting_type || "").toLowerCase();
+    if(!pcs || !settingType) return;
+    const labRec = labour.find(l => stoneLabour(l) && (l.description || l.category || "").toLowerCase() === settingType);
+    if(!cost){ if(labRec) settingUSD += pcs * Number(labRec.charge || 0); return; }
+    if(!labRec) return;
+    const c = labourCost.find(x => x.ref_id === labRec.id);
+    if(!c) flags.push("Setting cost not set: " + row.setting_type); else settingUSD += pcs * Number(c.charge || 0);
+  });
+
+  if(!cost){
+    const makingRateRec = metalIsSilver
+      ? (labour.find(l => l.category === "__making_rate_silver__") || labour.find(l => l.category === "__making_rate__"))
+      : (labour.find(l => l.category === "__making_rate_gold__") || labour.find(l => l.category === "__making_rate__"));
+    const makingMinRec = metalIsSilver
+      ? (labour.find(l => l.category === "__making_min_silver__") || labour.find(l => l.category === "__making_min__"))
+      : (labour.find(l => l.category === "__making_min_gold__") || labour.find(l => l.category === "__making_min__"));
+    const _mk = suffix => {
+      const plainKey = "__making_" + suffix + "_inr_" + metalWord + "_plain__";
+      const metalKey = "__making_" + suffix + "_inr_" + metalWord + "__";
+      const sharedKey = "__making_" + suffix + "_inr__";
+      return (!hasStones && labour.find(l => l.category === plainKey)) || labour.find(l => l.category === metalKey) || labour.find(l => l.category === sharedKey);
+    };
+    const rateInr = _mk("rate"), minInr = _mk("min");
+    const rateUSD = rateInr ? Number(rateInr.charge || 0) / inrPerUSD : Number(makingRateRec && makingRateRec.charge || 0);
+    const minUSD = minInr ? Number(minInr.charge || 0) / inrPerUSD : Number(makingMinRec && makingMinRec.charge || 0);
+    const calc = rateUSD * netWeightG;
+    makingUSD = calc > 0 ? Math.max(calc, minUSD) : 0;
+  } else {
+    const costRec = key => labourCost.find(c => c.category === key && (c.ref_id == null));
+    const pick = (stoneKey, plainKey) => (!hasStones && costRec(plainKey)) || costRec(stoneKey);
+    const rateRec = pick(LC_MAKING_RATE_METAL[metalWord + "-stone"], LC_MAKING_RATE_METAL[metalWord + "-plain"]);
+    const minRec  = pick(LC_MAKING_MIN_METAL[metalWord + "-stone"],  LC_MAKING_MIN_METAL[metalWord + "-plain"]);
+    if(netWeightG && !rateRec) flags.push("Making cost not set (" + metalWord + ", " + (hasStones ? "with stones" : "plain metal") + ")");
+    const rateUSD = rateRec ? Number(rateRec.charge || 0) / inrPerUSD : 0;
+    const minUSD = minRec ? Number(minRec.charge || 0) / inrPerUSD : 0;
+    const calc = rateUSD * netWeightG;
+    makingUSD = calc > 0 ? Math.max(calc, minUSD) : 0;
+  }
+
+  // 4. TOTALS in the display currency, whole numbers; total = sum of the rounded lines (as the website shows it)
+  const m = cdConvert(M, metalUSD, "USD", cur), s = cdConvert(M, stoneINR, "INR", cur), l = cdConvert(M, settingUSD + makingUSD, "USD", cur);
+  const parts = { metal: Math.round(m.amount), stone: Math.round(s.amount), labour: Math.round(l.amount) };
+  return { mode, symbol: m.symbol, currency: cur, ...parts, total: parts.metal + parts.stone + parts.labour,
+           raw: m.amount + s.amount + l.amount, netWeightG, stoneCt, diamondCt, flags };
+}
+
+// Picks the metal quality the way the website does: the selected one if the product has it, else its first available
+function cdPickMetal(product, wanted){
+  const av = cdAvailableQualities(product);
+  if(!av.length) return null;
+  return (wanted && av.find(a => a.quality === wanted)) || av[0];
+}
+
+// ── COST DESK (admin tab): the Collections page for the back office, with SALE and COST prices on every product ─────────
+// SALE  = exactly what the website shows (same engine, same selections, same defaults).
+// COST  = same metal rate; stone RATE / ct (not the margin-included price); labour from the backend-only cost rates.
+const CD_DEFAULTS = { metalType:"Gold", metalQuality:"14K", stoneType:"Lab Grown", diamondColor:"D-G", diamondQuality:"VVS-VS", currency:"USD" };
+const CD_PREF_KEY = "vj_costdesk_prefs_v1";
+let cdM = null, cdProducts = [], cdLoaded = false, cdCostReady = false, cdBusy = false, cdShown = 24, cdTimer = null;
+const cdPrefs = () => { try{ return Object.assign({}, CD_DEFAULTS, JSON.parse(sessionStorage.getItem(CD_PREF_KEY) || "{}")); }catch(e){ return { ...CD_DEFAULTS }; } };
+const cdSetPref = (k, v) => { try{ const o = JSON.parse(sessionStorage.getItem(CD_PREF_KEY) || "{}"); o[k] = v; sessionStorage.setItem(CD_PREF_KEY, JSON.stringify(o)); }catch(e){} };
+const cdNorm = v => String(v == null ? "" : v).toLowerCase().replace(/[\s\-\u2010-\u2015_]/g, "");
+const cdFind = (list, want) => { if(want === "" || want == null) return ""; const n = cdNorm(want); const h = list.find(x => cdNorm(x) === n); return h === undefined ? "" : h; };
+const cdVal = id => (document.getElementById(id) || {}).value || "";
+
+async function cdLoadMasters(){
+  const [metals, diamSizes, stones, labour, currencies] = await Promise.all([
+    sb("metal_types?select=id,name,quality,price_per_gram,currency&order=name.asc"),
+    sbAll("diamond_sizes?select=id,stone_type,shape,mm_length,mm_width,avg_weight_ct,size_basis&order=stone_type.asc,shape.asc"),
+    sbAll("stone_types?select=id,type,shape,color,quality,size_basis,rate_inr,price_inr,rate_usd,price_usd&order=type.asc"),
+    sbAll("labour_charges?select=id,category,description,charge,currency&order=category.asc"),
+    sb("currencies?select=id,code,symbol,rate_to_inr&order=code.asc"),
+  ]);
+  let labourCost = [];
+  try{ labourCost = await sbAll("labour_cost_charges?select=*&order=id.asc"); cdCostReady = true; }
+  catch(e){ cdCostReady = false; }
+  cdM = { metals, diamSizes, stones, labour, labourCost, currencies };
+}
+async function cdLoadProducts(){
+  cdProducts = await sbAll("products?select=*,product_media(id,url,media_type,is_primary,sort_order),product_jewel_cats(jewel_type,sub_type1,sub_type2),product_stones(stone_type,setting_type,shape,pcs,length_mm,width_mm)&order=sort_order.asc,name.asc");
+  cdLoaded = true;
+}
+async function cdOpen(){
+  if(cdBusy) return; cdBusy = true;
+  const grid = document.getElementById("cd-grid");
+  if(grid && !cdLoaded) grid.innerHTML = '<p class="state-msg">Loading products and rates…</p>';
+  try{
+    await cdLoadMasters();                       // rates are re-read every time the tab opens, so a changed rate always shows
+    if(!cdLoaded) await cdLoadProducts();
+    cdFillSelectors(); cdFillTypes(); cdRender();
+  }catch(e){ if(grid) grid.innerHTML = '<p class="state-msg">Could not load: ' + esc(e.message) + '</p>'; }
+  finally{ cdBusy = false; }
+}
+async function cdReload(){ cdLoaded = false; cdProducts = []; await cdOpen(); }
+
+// Top selectors: the same ones, with the same defaults, as the website's filter bar
+function cdFillSelectors(){
+  const P = cdPrefs(), M = cdM, opt = (list, cur, ph) => '<option value="">' + esc(ph) + '</option>' + list.map(v => '<option value="' + esc(v) + '"' + (v === cur ? " selected" : "") + '>' + esc(v) + '</option>').join("");
+  const allRows = M.stones || [], diaRows = allRows.filter(s => cdIsDiamondType(s.type)), rows = diaRows.length ? diaRows : allRows;
+  // metal
+  document.getElementById("cd-metal-type").innerHTML = opt(["Gold", "Silver"], P.metalType, "Metal Type");
+  const mt = cdVal("cd-metal-type") || P.metalType;
+  const Q = [{ q:"18K", l:"18K Gold", t:"Gold" }, { q:"14K", l:"14K Gold", t:"Gold" }, { q:"10K", l:"10K Gold", t:"Gold" }, { q:"925", l:"925 Silver", t:"Silver" }].filter(x => !mt || x.t === mt);
+  const qSel = document.getElementById("cd-metal-quality");
+  qSel.innerHTML = '<option value="">Metal Quality</option>' + Q.map(x => '<option value="' + x.q + '">' + x.l + '</option>').join("");
+  qSel.value = Q.some(x => x.q === P.metalQuality) ? P.metalQuality : (mt ? ((Q.find(x => x.q === "14K") || Q[0] || {}).q || "") : "");
+  // diamond
+  const types = [...new Set(rows.map(s => s.type).filter(Boolean))].sort();
+  document.getElementById("cd-stone-type").innerHTML = opt(types, types.includes(P.stoneType) ? P.stoneType : "", "Diamond Type");
+  let colors = [...new Set(rows.map(s => s.color).filter(Boolean))].sort();
+  let wantColor = cdFind(colors, P.diamondColor);
+  if(!wantColor && P.diamondColor){ const h = cdFind([...new Set(allRows.map(s => s.color).filter(Boolean))], P.diamondColor); if(h){ colors = [...new Set([...colors, h])].sort(); wantColor = h; } }
+  document.getElementById("cd-dia-color").innerHTML = opt(colors, wantColor, "Diamond Color");
+  const colorNow = cdVal("cd-dia-color");
+  const quals = [...new Set(rows.filter(s => !colorNow || s.color === colorNow).map(s => s.quality).filter(Boolean))].sort();
+  document.getElementById("cd-dia-quality").innerHTML = opt(quals, cdFind(quals, P.diamondQuality), "Diamond Quality");
+  // currency: INR first, then the others
+  const curs = [{ code:"INR", symbol:"₹" }, ...(M.currencies || []).filter(c => c.code !== "INR")];
+  document.getElementById("cd-currency").innerHTML = curs.map(c => '<option value="' + esc(c.code) + '">' + esc(c.symbol) + " " + esc(c.code) + '</option>').join("");
+  document.getElementById("cd-currency").value = curs.some(c => c.code === P.currency) ? P.currency : "USD";
+}
+function cdFillTypes(){
+  const sel = document.getElementById("cd-type"), cur = sel.value;
+  const t = [...new Set(cdProducts.map(p => (p.product_jewel_cats || [])[0]?.jewel_type).filter(Boolean))].sort();
+  sel.innerHTML = '<option value="">All Jewelry Types</option>' + t.map(v => '<option value="' + esc(v) + '">' + esc(v) + '</option>').join("");
+  sel.value = t.includes(cur) ? cur : "";
+}
+function cdOnSelector(key, value){
+  cdSetPref(key, value);
+  if(key === "metalType"){ cdSetPref("metalQuality", value === "Silver" ? "925" : value === "Gold" ? "14K" : ""); }
+  if(key === "diamondColor"){ cdSetPref("diamondQuality", ""); }
+  cdFillSelectors(); cdShown = 24; cdRender();
+}
+function cdOnFilter(){ cdShown = 24; clearTimeout(cdTimer); cdTimer = setTimeout(cdRender, 180); }
+function cdMore(){ cdShown += 24; cdRender(); }
+
+// metal type / quality as the website filters it (net-weight fields first, then the free-text metal)
+function cdParseMetal(p){
+  const q = cdAvailableQualities(p).map(a => a.quality);
+  if(q.length) return { types: [...new Set(q.map(x => (x === "925" ? "Silver" : "Gold")))], qualities: q };
+  const s = String(p.metal || ""), m = s.match(/\b(18K|14K|10K|22K|24K|925|999)\b/i), quality = m ? m[0].toUpperCase() : null;
+  let type = null; if(/silver/i.test(s)) type = "Silver"; else if(/gold/i.test(s) || quality) type = "Gold";
+  return { types: type ? [type] : [], qualities: quality ? [quality] : [] };
+}
+function cdFixedPrice(p, cur){                  // the saved price the website falls back to when it cannot work a price out
+  const inr = cdInrPerUsd(cdM);
+  let usd = null;
+  if(p.price_usd != null && p.price_usd !== "") usd = Number(p.price_usd);
+  else if(p.currency === "USD" && p.price != null) usd = Number(p.price);
+  else if(p.price != null && (p.currency === "INR" || !p.currency)) usd = Number(p.price) / inr;
+  if(usd == null || isNaN(usd)) return null;
+  const c = cdConvert(cdM, usd, "USD", cur); return { amount: Math.round(c.amount), symbol: c.symbol };
+}
+function cdCompute(p, sel){
+  const pick = cdPickMetal(p, sel.metalQuality), dia = { color: sel.color, quality: sel.quality, stoneType: sel.stoneType };
+  let sale = null, cost = null, flags = [], fixed = false;
+  if(pick){
+    sale = cdCalc(cdM, p, pick, dia, sel.currency, "sale"); cost = cdCalc(cdM, p, pick, dia, sel.currency, "cost"); flags = cost.flags.slice();
+    if(sale.total <= 0){ sale = null; cost = null; flags = []; }
+  }
+  let symbol = cdConvert(cdM, 0, "USD", sel.currency).symbol, saleTotal = null, costTotal = null;
+  if(sale){ saleTotal = sale.total; costTotal = cost.total; symbol = sale.symbol; }
+  else { const f = cdFixedPrice(p, sel.currency); if(f){ saleTotal = f.amount; symbol = f.symbol; fixed = true; flags.push("Fixed price saved on the product: no metal weight to work out a cost"); } else flags.push("No price and no metal weight"); }
+  const margin = (saleTotal != null && costTotal != null) ? saleTotal - costTotal : null;
+  const pct = (margin != null && saleTotal > 0) ? margin / saleTotal * 100 : null;
+  return { p, pick, sale, cost, saleTotal, costTotal, margin, pct, symbol, flags, fixed, attn: flags.length > 0 };
+}
+const cdFmt = (sym, n, cur) => n == null ? "—" : sym + " " + Number(n).toLocaleString(cur === "INR" ? "en-IN" : "en-US", { maximumFractionDigits: 0 });
+function cdThumb(p){
+  const imgs = (p.product_media || []).filter(m => m.media_type !== "video" && m.url).sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+  let u = (imgs.find(m => m.is_primary) || imgs[0] || {}).url || "";
+  if(u.includes("res.cloudinary.com") && u.includes("/upload/") && IMAGEKIT_REAL_ID){
+    const segs = u.split("/upload/")[1].split("?")[0].split("/"), v = segs.findIndex(x => /^v\d+$/.test(x));
+    if(v >= 0) segs.splice(0, v + 1);
+    u = "https://ik.imagekit.io/" + IMAGEKIT_REAL_ID + "/" + segs.join("/");
+  }
+  if(u.includes("ik.imagekit.io") && !u.includes("tr=")) u += (u.includes("?") ? "&" : "?") + "tr=w-420,q-80,c-at_max,f-auto";
+  return u;
+}
+function cdRender(){
+  if(!cdM) return;
+  const sel = { metalType: cdVal("cd-metal-type"), metalQuality: cdVal("cd-metal-quality"), stoneType: cdVal("cd-stone-type"), color: cdVal("cd-dia-color"), quality: cdVal("cd-dia-quality"), currency: cdVal("cd-currency") || "USD" };
+  const term = cdVal("cd-search").toLowerCase().trim(), type = cdVal("cd-type"), sort = cdVal("cd-sort") || "newest";
+  const inactive = document.getElementById("cd-inactive").checked, attnOnly = document.getElementById("cd-attn").checked;
+  let list = cdProducts.filter(p => inactive || p.is_active !== false);
+  if(type) list = list.filter(p => (p.product_jewel_cats || [])[0]?.jewel_type === type);
+  if(sel.metalType || sel.metalQuality) list = list.filter(p => { const m = cdParseMetal(p); return (!sel.metalType || m.types.includes(sel.metalType)) && (!sel.metalQuality || m.qualities.includes(sel.metalQuality)); });
+  if(term) list = list.filter(p => [p.name, p.sku, p.metal, p.stone, p.short_description].filter(Boolean).join(" ").toLowerCase().includes(term));
+  let rows = list.map(p => cdCompute(p, sel));
+  if(attnOnly) rows = rows.filter(r => r.attn);
+  const num = (v, d) => v == null ? d : v;
+  const by = {
+    newest: (a, b) => new Date(b.p.created_at || 0) - new Date(a.p.created_at || 0), oldest: (a, b) => new Date(a.p.created_at || 0) - new Date(b.p.created_at || 0),
+    sku: (a, b) => (a.p.sku || "").localeCompare(b.p.sku || ""),
+    "sale-asc": (a, b) => num(a.saleTotal, Infinity) - num(b.saleTotal, Infinity), "sale-desc": (a, b) => num(b.saleTotal, -Infinity) - num(a.saleTotal, -Infinity),
+    "cost-asc": (a, b) => num(a.costTotal, Infinity) - num(b.costTotal, Infinity), "cost-desc": (a, b) => num(b.costTotal, -Infinity) - num(a.costTotal, -Infinity),
+    "margin-asc": (a, b) => num(a.pct, Infinity) - num(b.pct, Infinity), "margin-desc": (a, b) => num(b.pct, -Infinity) - num(a.pct, -Infinity),
+  };
+  rows.sort(by[sort] || by.newest);
+
+  const withMargin = rows.filter(r => r.pct != null), avg = withMargin.length ? withMargin.reduce((a, r) => a + r.pct, 0) / withMargin.length : null;
+  const attn = rows.filter(r => r.attn).length;
+  document.getElementById("cd-notice").innerHTML = cdCostReady ? "" :
+    '<div class="schema-warn"><strong>Cost rates table not found.</strong> Run <code>labour-cost-migration.sql</code> in the Supabase SQL editor and reload. Until then labour cost shows as 0.</div>';
+  document.getElementById("cd-summary").innerHTML =
+    '<span><b>' + rows.length + '</b> products</span><span>Average margin <b>' + (avg == null ? "—" : avg.toFixed(1) + "%") + '</b></span>' +
+    '<span class="' + (attn ? "cd-warn" : "") + '"><b>' + attn + '</b> need attention</span>' +
+    '<span class="cd-note">Metal: same rate for sale and cost · Stones: Price / ct vs Rate / ct · Labour: selling rates vs backend cost rates</span>';
+
+  const shown = rows.slice(0, cdShown), cur = sel.currency;
+  document.getElementById("cd-grid").innerHTML = shown.length ? shown.map(r => {
+    const p = r.p, jc = (p.product_jewel_cats || [])[0] || {}, img = cdThumb(p);
+    const cls = r.margin == null ? "" : (r.margin < 0 ? "neg" : "pos");
+    const brk = r.sale && r.cost ? '<table class="cd-brk"><tr><th></th><th>Sale</th><th>Cost</th></tr>' +
+      [["Metal", "metal"], ["Stones", "stone"], ["Labour", "labour"]].map(([l, k]) => '<tr><td>' + l + '</td><td>' + cdFmt(r.symbol, r.sale[k], cur) + '</td><td>' + cdFmt(r.symbol, r.cost[k], cur) + '</td></tr>').join("") +
+      '<tr class="t"><td>Total</td><td>' + cdFmt(r.symbol, r.sale.total, cur) + '</td><td>' + cdFmt(r.symbol, r.cost.total, cur) + '</td></tr></table>' +
+      '<div class="cd-meta">' + esc(r.pick.quality) + " · " + r.sale.netWeightG.toFixed(2) + " g metal" + (r.sale.stoneCt ? " · " + r.sale.stoneCt.toFixed(3) + " ct stones" : " · no stones") + '</div>' : '';
+    return '<div class="cd-card' + (p.is_active === false ? " off" : "") + '">' +
+      '<div class="cd-img">' + (img ? '<img src="' + esc(img) + '" loading="lazy" alt="">' : "") + '</div>' +
+      '<div class="cd-body"><div class="cd-name">' + esc(p.name || "Untitled") + (p.is_active === false ? ' <span class="cd-off">INACTIVE</span>' : "") + '</div>' +
+      '<div class="cd-sku">' + esc([p.sku, jc.jewel_type, jc.sub_type1].filter(Boolean).join(" · ")) + '</div>' +
+      '<div class="cd-prices"><div class="cd-pr"><span>SALE</span><b>' + cdFmt(r.symbol, r.saleTotal, cur) + '</b></div>' +
+      '<div class="cd-pr cost"><span>COST</span><b>' + cdFmt(r.symbol, r.costTotal, cur) + '</b></div>' +
+      '<div class="cd-pr ' + cls + '"><span>MARGIN</span><b>' + (r.margin == null ? "—" : cdFmt(r.symbol, r.margin, cur) + " · " + r.pct.toFixed(1) + "%") + '</b></div></div>' +
+      (brk ? '<details class="cd-details"><summary>Breakup</summary>' + brk + '</details>' : "") +
+      (r.flags.length ? '<div class="cd-flags">' + r.flags.slice(0, 4).map(f => '<div>⚠ ' + esc(f) + '</div>').join("") + (r.flags.length > 4 ? '<div>+ ' + (r.flags.length - 4) + ' more</div>' : "") + '</div>' : "") +
+      '</div></div>';
+  }).join("") : '<p class="state-msg">No products match.</p>';
+  document.getElementById("cd-pager").innerHTML = rows.length > shown.length ?
+    '<button class="btn btn-sm" onclick="cdMore()">Show more (' + Math.min(24, rows.length - shown.length) + ' of ' + (rows.length - shown.length) + ' remaining)</button>' : "";
+}
+
 async function loadCustomers(){
   const note=document.getElementById("customers-note");
   note.style.display="none";
