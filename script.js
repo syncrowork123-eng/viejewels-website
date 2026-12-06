@@ -2590,15 +2590,23 @@ function calcProductPrice(product, selectedMetal, selectedDiamond, currencyCode)
   const makingMinRec  = metalIsSilver
     ? (labour.find(l => l.category === "__making_min_silver__")  || labour.find(l => l.category === "__making_min__"))
     : (labour.find(l => l.category === "__making_min_gold__")    || labour.find(l => l.category === "__making_min__"));
-  // Admin stores making rate / minimum in INR, separately for gold and silver:
-  //   __making_rate_inr_gold__ / __making_rate_inr_silver__
-  //   __making_min_inr_gold__  / __making_min_inr_silver__
+  // Admin stores making rate / minimum in INR, separately for gold and silver, each for products with stones and plain metal:
+  //   __making_rate_inr_gold__ / __making_rate_inr_silver__            (with diamonds / stones)
+  //   __making_rate_inr_gold_plain__ / __making_rate_inr_silver_plain__ (plain metal, no stones)
+  //   __making_min_inr_gold__  / __making_min_inr_silver__  and the same two with _plain
   // INR ÷ USD rate gives USD. Falls back to the old single INR keys (__making_rate_inr__ /
   // __making_min_inr__), then to the legacy USD-entered keys, so existing data keeps working.
+  // Products with NO stones use their own "plain metal" rate (__making_rate_inr_gold_plain__ etc.) when the admin has
+  // set one; otherwise, and for every product that has stones, the with-stones rate above applies.
+  const hasStones = stoneRows.some(r => Number(r.pcs || 0) > 0 && r.stone_type);
   const _mk = (suffix) => {
-    const metalKey  = "__making_" + suffix + "_inr_" + (metalIsSilver ? "silver" : "gold") + "__";
+    const metal     = metalIsSilver ? "silver" : "gold";
+    const plainKey  = "__making_" + suffix + "_inr_" + metal + "_plain__";
+    const metalKey  = "__making_" + suffix + "_inr_" + metal + "__";
     const sharedKey = "__making_" + suffix + "_inr__";
-    return labour.find(l => l.category === metalKey) || labour.find(l => l.category === sharedKey);
+    return (!hasStones && labour.find(l => l.category === plainKey))
+        || labour.find(l => l.category === metalKey)
+        || labour.find(l => l.category === sharedKey);
   };
   const makingRateInrRec = _mk("rate");
   const makingMinInrRec  = _mk("min");
