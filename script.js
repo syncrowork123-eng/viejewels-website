@@ -1473,9 +1473,11 @@ function applyFilters() {
 
   const metalType = document.querySelector("[data-filter-metal-type]")?.value;
   const metalQuality = document.querySelector("[data-filter-metal-quality]")?.value;
-  if (metalType || metalQuality) {
+    if (metalType || metalQuality) {
     list = list.filter((p) => {
       const { types, qualities } = parseMetal(p);
+      // A product with no metal data yet is never hidden by the metal filters
+      if (!types.length && !qualities.length) return true;
       if (metalType && !types.includes(metalType)) return false;
       if (metalQuality && !qualities.includes(metalQuality)) return false;
       return true;
