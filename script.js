@@ -463,7 +463,8 @@ function productCardStonesHtml(p) {
     const ct = costs.stoneLines.filter((l) => l.category === cat).reduce((a, l) => a + (l.totalCt || 0), 0);
     return ct > 0 ? `<span class="product-card-stone-line"><b>${label}</b>${ct.toFixed(3)} ct</span>` : "";
   };
-  const html = [["Diamond", "Diamonds"], ["Gem Stone", "Gemstones"]].map(line).join("");
+  // Total diamond weight is not shown on gallery tiles (it stays on the product page); only the gemstone line is kept
+  const html = [["Gem Stone", "Gemstones"]].map(line).join("");
   return html ? `<div class="product-card-stones">${html}</div>` : "";
 }
 
