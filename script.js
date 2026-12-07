@@ -469,19 +469,10 @@ function productCardStonesHtml(p) {
 }
 
 // ── PRODUCT GRID ────────────────────────────────────────────────────────
-// Tile image: the metal-colour image selected in the filter bar (White, "SKU-W", by default). When the visitor hovers a tile,
-// the product's Model image ("SKU-Model") fades in over it. Touch screens have no hover, so they only see the default image.
-(function () {
-  if (document.getElementById("vj-tile-hover-css")) return;
-  const st = document.createElement("style");
-  st.id = "vj-tile-hover-css";
-  st.textContent = `
-    .product-card-media { position: relative; }
-    .product-card-media img.pc-hover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s ease; pointer-events: none; }
-    @media (hover: hover) { .product-card:hover .product-card-media img.pc-hover { opacity: 1; } }`;
-  document.head.appendChild(st);
-})();
-// The product's Model image: tagged "Model Showcase" in admin, or a file named like SKU-Model.jpg
+// Tile image: the metal-colour image selected in the filter bar (White, "SKU-W", by default) and nothing else.
+// Only while the mouse is over a tile is that same picture swapped for the product's Model image ("SKU-Model"); it goes back
+// when the mouse leaves. There is a single <img> per tile, so both pictures can never show at once, whatever the stylesheet says.
+// Touch screens have no hover, so they only ever see the default image.
 function modelImageUrl(product) {
   const images = (product.product_media || [])
     .filter((m) => m.media_type !== "video" && m.url)
@@ -491,15 +482,36 @@ function modelImageUrl(product) {
     images.find((m) => _imageMatchesColor(m.url, "model showcase"));
   return hit ? hit.url : null;
 }
+(function () {
+  if (window.__vjTileHover) return;
+  window.__vjTileHover = true;
+  const canHover = () => !!(window.matchMedia && window.matchMedia("(hover: hover)").matches);
+  const tileImg = (card) => card.querySelector(".product-card-media img[data-hover]");
+  document.addEventListener("mouseover", (e) => {
+    const card = e.target.closest && e.target.closest(".product-card");
+    if (!card || card.contains(e.relatedTarget) || !canHover()) return;     // only when the pointer arrives from outside the tile
+    const img = tileImg(card);
+    if (!img) return;
+    const url = img.dataset.hover;
+    if (img.dataset.hoverReady === url) { img.src = url; return; }
+    const pre = new Image();                                                // swap only once the model picture has loaded, so the tile never goes blank
+    pre.onload = () => { img.dataset.hoverReady = url; if (card.matches(":hover")) img.src = url; };
+    pre.src = url;
+  });
+  document.addEventListener("mouseout", (e) => {
+    const card = e.target.closest && e.target.closest(".product-card");
+    if (!card || card.contains(e.relatedTarget)) return;                     // still inside the tile
+    const img = tileImg(card);
+    if (img && img.dataset.default && img.getAttribute("src") !== img.dataset.default) img.src = img.dataset.default;
+  });
+})();
 function productCardHtml(p) {
   const orig = primaryImage(p);
   const optimized = cldImg(orig, 700);
   const model = modelImageUrl(p);
-  const hoverImg = model && toImageKitUrl(model) !== toImageKitUrl(orig)
-    ? `<img class="pc-hover" src="${esc(cldImg(model, 700))}" alt="" aria-hidden="true" loading="lazy" decoding="async" onerror="this.remove()" />`
-    : "";
+  const hover = model && toImageKitUrl(model) !== toImageKitUrl(orig) ? cldImg(model, 700) : "";
   return `<a class="product-card" data-pid="${esc(p.id)}" href="product.html?id=${encodeURIComponent(p.id)}">
-    <div class="product-card-media"><img src="${esc(optimized)}" data-orig="${esc(orig)}" alt="${esc(p.name)}" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=this.dataset.orig;}else{this.onerror=null;this.src='${PLACEHOLDER_IMG}';}" />${hoverImg}</div>
+    <div class="product-card-media"><img src="${esc(optimized)}" data-orig="${esc(orig)}" data-default="${esc(optimized)}"${hover ? ` data-hover="${esc(hover)}"` : ""} alt="${esc(p.name)}" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=this.dataset.orig;}else{this.onerror=null;this.src='${PLACEHOLDER_IMG}';}" /></div>
     <div class="product-card-body">
       <h3 class="product-card-name">${esc(p.name || "Untitled")}</h3>
       ${p.sku ? `<p class="product-card-sku">${esc(p.sku)}</p>` : ""}
