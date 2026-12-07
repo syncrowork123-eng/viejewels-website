@@ -469,11 +469,37 @@ function productCardStonesHtml(p) {
 }
 
 // ── PRODUCT GRID ────────────────────────────────────────────────────────
+// Tile image: the metal-colour image selected in the filter bar (White, "SKU-W", by default). When the visitor hovers a tile,
+// the product's Model image ("SKU-Model") fades in over it. Touch screens have no hover, so they only see the default image.
+(function () {
+  if (document.getElementById("vj-tile-hover-css")) return;
+  const st = document.createElement("style");
+  st.id = "vj-tile-hover-css";
+  st.textContent = `
+    .product-card-media { position: relative; }
+    .product-card-media img.pc-hover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s ease; pointer-events: none; }
+    @media (hover: hover) { .product-card:hover .product-card-media img.pc-hover { opacity: 1; } }`;
+  document.head.appendChild(st);
+})();
+// The product's Model image: tagged "Model Showcase" in admin, or a file named like SKU-Model.jpg
+function modelImageUrl(product) {
+  const images = (product.product_media || [])
+    .filter((m) => m.media_type !== "video" && m.url)
+    .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+  const hit =
+    images.find((m) => (m.metal_color || "").toLowerCase() === "model showcase") ||
+    images.find((m) => _imageMatchesColor(m.url, "model showcase"));
+  return hit ? hit.url : null;
+}
 function productCardHtml(p) {
   const orig = primaryImage(p);
   const optimized = cldImg(orig, 700);
+  const model = modelImageUrl(p);
+  const hoverImg = model && toImageKitUrl(model) !== toImageKitUrl(orig)
+    ? `<img class="pc-hover" src="${esc(cldImg(model, 700))}" alt="" aria-hidden="true" loading="lazy" decoding="async" onerror="this.remove()" />`
+    : "";
   return `<a class="product-card" data-pid="${esc(p.id)}" href="product.html?id=${encodeURIComponent(p.id)}">
-    <div class="product-card-media"><img src="${esc(optimized)}" data-orig="${esc(orig)}" alt="${esc(p.name)}" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=this.dataset.orig;}else{this.onerror=null;this.src='${PLACEHOLDER_IMG}';}" /></div>
+    <div class="product-card-media"><img src="${esc(optimized)}" data-orig="${esc(orig)}" alt="${esc(p.name)}" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=this.dataset.orig;}else{this.onerror=null;this.src='${PLACEHOLDER_IMG}';}" />${hoverImg}</div>
     <div class="product-card-body">
       <h3 class="product-card-name">${esc(p.name || "Untitled")}</h3>
       ${p.sku ? `<p class="product-card-sku">${esc(p.sku)}</p>` : ""}
