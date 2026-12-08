@@ -1606,7 +1606,7 @@
 <!-- STYLE IDENTITY -->
       <p class="section-label">Style Identity</p>
       <div class="form-grid">
-        <div class="form-group"><label>SKU (Unique) *</label><input type="text" id="f-sku" placeholder="E.G. VB1002" onchange="syncStdImagesFromSku()" /></div>
+        <div class="form-group"><label>SKU (Unique) *</label><input type="text" id="f-sku" placeholder="E.G. VB1002" oninput="onSkuInput()" onchange="syncStdImagesFromSku()" /><div class="form-hint" id="f-sku-hint" style="color:#c0392b;font-weight:600"></div></div>
         <div class="form-group"><label>Design Name</label><input type="text" id="f-name" placeholder="e.g. Petralia" /><div class="form-hint" id="f-name-hint"></div></div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px">
@@ -4377,6 +4377,7 @@ function openProductModal(id=null){
   productMediaRows=[];
   pmPreviewIdx=0;
   pmSugReset();
+  clearTimeout(skuTimer); showSkuError("");
   document.getElementById("product-modal-title").textContent=id?"Edit Product":"Add Product";
 
   populateProductJewelTypeDropdown();
@@ -5146,14 +5147,48 @@ function removeProductMedia(index){
   renderProductMedia();
 }
 
+// ── Unique SKU check (ignores letter case; a product may keep its own SKU) ──
+let skuTimer = null;
+function showSkuError(text){
+  document.getElementById("f-sku-hint").textContent = text;
+  document.getElementById("f-sku").style.borderColor = text ? "#c0392b" : "";
+}
+async function skuExists(sku){
+  const want = String(sku).trim().toLowerCase();
+  const pattern = want.replace(/[\\%_]/g, "\\$&");
+  const rows = await sb("products?select=id,sku&sku=ilike."+encodeURIComponent("*"+pattern+"*"));
+  return (rows||[]).some(p => String(p.sku||"").trim().toLowerCase()===want && String(p.id)!==String(editingProductId));
+}
+function onSkuInput(){
+  clearTimeout(skuTimer); showSkuError("");
+  skuTimer = setTimeout(async ()=>{
+    const sku = gv("f-sku").trim();
+    if(!sku) return;
+    try{
+      const taken = await skuExists(sku);
+      if(gv("f-sku").trim()===sku) showSkuError(taken ? "SKU already exists" : "");
+    }catch(e){ console.warn("SKU check failed:", e.message); }  // Save checks again
+  }, 350);
+}
+
 // opts.keepOpen: save but leave the window open (used by Prev / Next). Returns true when saved, false otherwise.
 async function saveProduct(opts){
   const keepOpen = !!(opts && opts.keepOpen === true);
-  const sku = gv("f-sku");
+  const sku = gv("f-sku").trim();
   if(!sku){ toast("SKU is required.","error"); return false; }
-  productMediaRows = mergeStdImages(productMediaRows, sku);
   const btn=document.getElementById("save-product-btn");
-  btn.disabled=true; btn.textContent="Checking images...";
+  btn.disabled=true; btn.textContent="Checking SKU...";
+  let skuError = "";
+  try{ if(await skuExists(sku)) skuError = "SKU already exists"; }
+  catch(e){ skuError = "Could not check the SKU. Please try again."; console.error(e); }
+  if(skuError){
+    showSkuError(skuError); toast(skuError,"error");
+    btn.disabled=false; btn.textContent="Save Product";
+    document.getElementById("f-sku").focus();
+    return false;
+  }
+  productMediaRows = mergeStdImages(productMediaRows, sku);
+  btn.textContent="Checking images...";
   await smartResolveAutoRows();
   btn.textContent="Saving...";
 
@@ -5233,7 +5268,11 @@ async function saveProduct(opts){
     if(!keepOpen) closeProductModal();
     await loadProducts();
     return true;
-  } catch(e){ toast("Error: "+e.message,"error"); console.error(e); return false; }
+  } catch(e){
+    if(String(e.message).includes("products_sku_key")){ showSkuError("SKU already exists"); toast("SKU already exists","error"); }
+    else toast("Error: "+e.message,"error");
+    console.error(e); return false;
+  }
   finally { btn.disabled=false; btn.textContent="Save Product"; }
 }
 
