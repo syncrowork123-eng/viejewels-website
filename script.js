@@ -1887,21 +1887,20 @@ function storeGalleryOrder(list) {
 
 // ── DESIGN FAMILIES ─────────────────────────────────────────────────────
 // Products that share a Design Family (same design, different band width / thickness / stones)
-// are shown as ONE card in the gallery. The first member in the current order represents the
-// family; the product page then offers the other options. Products with no family are untouched.
+// are shown as ONE card in the gallery. The product marked "Main Product" in the admin represents
+// the family (the first member if none is marked); the product page then offers the other options. Products with no family are untouched.
 function _famKey(p) { return String(p.design_family || "").trim().toLowerCase() || null; }
 function collapseDesignFamilies(list) {
   const counts = new Map();
   (list || []).forEach((p) => { const k = _famKey(p); if (k) counts.set(k, (counts.get(k) || 0) + 1); });
-  const seen = new Set();
-  const out = [];
+  // the admin's "Main Product" represents its family; with none chosen (or filtered out), the first one does
+  const rep = new Map();
   (list || []).forEach((p) => {
-    const k = _famKey(p);
-    p._famCount = k ? counts.get(k) : 0;
-    if (k) { if (seen.has(k)) return; seen.add(k); }
-    out.push(p);
+    const k = _famKey(p); p._famCount = k ? counts.get(k) : 0;
+    if (!k) return;
+    if (!rep.has(k) || (p.is_family_main && !rep.get(k).is_family_main)) rep.set(k, p);
   });
-  return out;
+  return (list || []).filter((p) => { const k = _famKey(p); return !k || rep.get(k) === p; });
 }
 
 function applyProductList(list) {
