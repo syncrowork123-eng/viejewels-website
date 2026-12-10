@@ -626,7 +626,7 @@
         // Keep the session's user object in sync with any changes returned.
         crStoreSession({ ...session, user: data });
 
-        crShowSuccess("Your password has been successfully changed.", 2600, "account.html");
+        crShowSuccess("Your password has been successfully changed.", 2600, crRedirectTarget === "member-lounge.html" ? "member-lounge.html" : "account.html");
       } catch (err) {
         crShowError(crFriendlyAuthError(err.message));
         btn.disabled = false;
