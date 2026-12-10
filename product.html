@@ -204,6 +204,28 @@
       overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
     }
 
+    /* ── DESIGN OPTIONS (same design, different width / thickness / stones) ── */
+    .pd-fam-group { margin-bottom: 16px; }
+    .pd-fam-group:last-of-type { margin-bottom: 0; }
+    .pd-fam-label {
+      display: block; font-size: 9px; font-weight: 600; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--text-light); margin-bottom: 8px;
+    }
+    .pd-fam-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pd-fam-chip {
+      padding: 9px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg);
+      font-family: var(--font); font-size: 13px; color: var(--text); cursor: pointer;
+      transition: border-color var(--transition);
+    }
+    .pd-fam-chip:hover { border-color: var(--text-muted); }
+    .pd-fam-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .pd-fam-chip[aria-pressed="true"] {
+      border-color: var(--accent); color: var(--accent); cursor: default;
+      box-shadow: 0 0 0 3px rgba(154, 123, 58, 0.10);
+    }
+    .pd-fam-chip.is-alt { border-style: dashed; }
+    .pd-fam-note { margin-top: 12px; font-size: 11.5px; color: var(--text-muted); }
+
     /* ── PREMIUM SIZE SELECTOR ───────────────────────────────────────── */
     [data-product-sizes] .size-options { margin-top: 2px; display: block; }
     .pd-size { position: relative; }
@@ -534,6 +556,15 @@
             <!-- one block of dropdowns per kind of gemstone the product uses (filled by populateGemFilters) -->
             <div data-gem-slots></div>
             <div class="pd-stone-detail" data-stone-detail="Gem Stone"></div>
+          </div>
+
+          <!-- ── DESIGN OPTIONS (other widths / thicknesses / stone settings of this design) ── -->
+          <div class="pd-card" data-product-family style="display:none">
+            <div class="pd-card-head">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+              <span>Design Options</span>
+            </div>
+            <div data-family-options></div>
           </div>
 
           <!-- ── SIZE SELECTOR (rendered by renderSizeSelector below) ── -->
@@ -1493,6 +1524,95 @@
       wrap.style.display = '';
     }
 
+    /* ── DESIGN OPTIONS: pick another width / thickness / stone setting of the same design ──
+       Every option is its own product (own SKU, weights, stones, photos), so choosing one opens
+       that product's page. Only the options that actually differ inside the family are shown. */
+    async function pdRenderFamilyOptions(product) {
+      const card = document.querySelector('[data-product-family]');
+      const box = document.querySelector('[data-family-options]');
+      if (!card || !box || !product) return;
+      const fam = String(product.design_family || '').trim().toLowerCase();
+      if (!fam) { card.style.display = 'none'; box.innerHTML = ''; return; }
+
+      let rows = [];
+      try {
+        const q = encodeURIComponent(fam.replace(/[*%]/g, ''));
+        rows = await sbGet('products?select=id,name,sku,sort_order,is_active,design_family,variant_label,band_width_mm,band_thickness_mm,product_stones(stone_type,shape,pcs,length_mm,width_mm)'
+          + '&is_active=eq.true&design_family=ilike.' + q + '&order=sort_order.asc,name.asc');
+      } catch (e) { rows = []; }
+      const members = rows.filter((p) => String(p.design_family || '').trim().toLowerCase() === fam);
+      if (!members.some((p) => String(p.id) === String(product.id))) members.push(product);
+      if (members.length < 2) { card.style.display = 'none'; box.innerHTML = ''; return; }
+
+      const num = (v) => { const n = parseFloat(v); return isNaN(n) || n <= 0 ? null : Math.round(n * 100) / 100; };
+      const stones = (p) => (p.product_stones || []).filter((s) => Number(s.pcs) > 0);
+      const stoneSig = (p) => stones(p).map((s) => [Number(s.pcs), String(s.stone_type || '').toLowerCase(), String(s.shape || '').toLowerCase(), num(s.length_mm) || 0, num(s.width_mm) || 0].join('x')).sort().join('+') || null;
+      const stoneText = (p) => stones(p).map((s) => {
+        const l = num(s.length_mm), w = num(s.width_mm);
+        const size = l ? (w && w !== l ? l + '\u00d7' + w : l) + ' mm' : '';
+        return [Number(s.pcs) + '\u00d7', s.shape || s.stone_type || '', size].filter(Boolean).join(' ');
+      }).join(', ');
+      const stoneCount = (p) => stones(p).reduce((n, s) => n + Number(s.pcs), 0);
+
+      const AXES = [
+        { key: 'w', label: 'Band width',  get: (p) => num(p.band_width_mm),     text: (p) => num(p.band_width_mm) + ' mm',     cmp: (a, b) => a.v - b.v },
+        { key: 't', label: 'Thickness',   get: (p) => num(p.band_thickness_mm), text: (p) => num(p.band_thickness_mm) + ' mm', cmp: (a, b) => a.v - b.v },
+        { key: 's', label: 'Stones',      get: stoneSig,                         text: stoneText,                                cmp: (a, b) => stoneCount(a.p) - stoneCount(b.p) },
+      ];
+      let axes = AXES.filter((a) => new Set(members.map((p) => a.get(p)).filter((v) => v !== null)).size > 1);
+      if (!axes.length) {   // nothing measurable differs: fall back to the admin's variant label
+        axes = [{ key: 'l', label: 'Option', get: (p) => String(p.variant_label || '').trim() || null, text: (p) => String(p.variant_label || '').trim(), cmp: () => 0 }];
+        if (new Set(members.map((p) => axes[0].get(p)).filter((v) => v !== null)).size < 2) { card.style.display = 'none'; box.innerHTML = ''; return; }
+      }
+
+      // the member that matches a chosen value best (keeps the other current choices where it can)
+      const best = (axis, val) => {
+        let top = null, topScore = -1;
+        members.forEach((p) => {
+          if (axis.get(p) !== val) return;
+          const score = axes.filter((a) => a !== axis && a.get(p) === a.get(product)).length;
+          if (score > topScore) { top = p; topScore = score; }
+        });
+        return { p: top, exact: topScore === axes.length - 1 };
+      };
+
+      box.innerHTML = axes.map((axis) => {
+        const seen = new Map();
+        members.forEach((p) => { const v = axis.get(p); if (v !== null && !seen.has(v)) seen.set(v, p); });
+        const items = [...seen.entries()].map(([v, p]) => ({ v, p })).sort(axis.cmp);
+        const cur = axis.get(product);
+        return `<div class="pd-fam-group"><span class="pd-fam-label">${esc(axis.label)}</span><div class="pd-fam-chips">`
+          + items.map((it) => {
+            const t = best(axis, it.v);
+            const active = it.v === cur;
+            return `<button type="button" class="pd-fam-chip${!active && !t.exact ? ' is-alt' : ''}" aria-pressed="${active}" data-fam-id="${esc(t.p.id)}"`
+              + `${!active && !t.exact ? ' title="Also changes another option"' : ''}>${esc(axis.text(it.p))}</button>`;
+          }).join('')
+          + '</div></div>';
+      }).join('') + `<p class="pd-fam-note">${members.length} options in this design. Each one is priced on its own weight and stones.</p>`;
+
+      box.onclick = (e) => {
+        const b = e.target.closest('[data-fam-id]');
+        if (!b || b.getAttribute('aria-pressed') === 'true') return;
+        const target = members.find((p) => String(p.id) === b.dataset.famId);
+        if (!target) return;
+        try {   // keep Previous / Next following the gallery: swap this design's slot to the chosen option
+          const nav = JSON.parse(sessionStorage.getItem('vj_gallery_nav') || 'null');
+          if (nav && Array.isArray(nav.ids)) {
+            const ids = new Set(members.map((p) => String(p.id)));
+            const i = nav.ids.findIndex((x) => ids.has(String(x)));
+            if (i >= 0) {
+              nav.ids[i] = target.id;
+              if (Array.isArray(nav.names)) nav.names[i] = target.name || '';
+              sessionStorage.setItem('vj_gallery_nav', JSON.stringify(nav));
+            }
+          }
+        } catch (err) {}
+        location.href = 'product.html?id=' + encodeURIComponent(target.id);
+      };
+      card.style.display = '';
+    }
+
     async function renderProductDetail() {
       await _renderProductDetailBase();
       if (!document.querySelector('[data-product-detail]')) return;
@@ -1505,6 +1625,7 @@
       pdWireMainZoom();
       pdRenderExtraImages(_lastLoadedProduct);
       pdRenderMatchingSets(_lastLoadedProduct);
+      pdRenderFamilyOptions(_lastLoadedProduct).catch((e) => console.error('design options:', e));   // not awaited: never delays pricing
       await runProductPricing(_lastLoadedProduct);
       pdWireCartButton(_lastLoadedProduct);
     }
