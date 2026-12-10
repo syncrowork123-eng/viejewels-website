@@ -3444,33 +3444,11 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 else vjInitTracking();
 
 
-// ── MEMBER LOUNGE: show the menu link only to approved clients ───────────
-// Approved = admin added their email under admin → Member Lounge AND they signed up with that confirmed email.
-async function vjLoungeNav() {
-  // Normal pages use .nav-links; the homepage has its own header (.slider-nav-desktop) and off-canvas menu (.site-menu-links)
-  const a = vjAuth(), navs = [...document.querySelectorAll(".nav-links, .slider-nav-desktop, .site-menu-links")];
-  if (!a || !navs.length) return;
-  const key = "vj_lounge_" + a.user.id;
-  let ok = null;
-  try {
-    const c = JSON.parse(sessionStorage.getItem(key) || "null");
-    if (c && (c.ok || Date.now() - c.t < 600000)) ok = c.ok;     // a "no" is re-checked every 10 minutes
-  } catch {}
-  if (ok === null) {
-    try {
-      const r = await fetch(SUPABASE_URL + "/rest/v1/rpc/lounge_me", {
-        method: "POST",
-        headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + a.access_token, "Content-Type": "application/json" },
-        body: "{}",
-      });
-      if (!r.ok) return;
-      const rows = await r.json();
-      ok = Array.isArray(rows) && rows.length > 0;
-      sessionStorage.setItem(key, JSON.stringify({ ok, t: Date.now() }));
-    } catch { return; }
-  }
-  if (!ok) return;
-  navs.forEach((nav) => {
+// ── MEMBER LOUNGE: menu link shown to every visitor ──────────────────────
+// The link is added to every page's menu (normal pages: .nav-links; homepage: its own header + off-canvas menu).
+// What a visitor sees on member-lounge.html (sign-in prompt, "not activated", or their private lounge) is decided there.
+function vjLoungeNav() {
+  document.querySelectorAll(".nav-links, .slider-nav-desktop, .site-menu-links").forEach((nav) => {
     if (nav.querySelector('a[href="member-lounge.html"]')) return;
     const link = document.createElement("a");
     link.href = "member-lounge.html";
