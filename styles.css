@@ -505,6 +505,12 @@ img { max-width: 100%; display: block; }
   text-transform: uppercase;
   margin-bottom: 10px;
 }
+.product-card-options {
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
+}
 .product-card-desc {
   font-size: 13px;
   color: var(--text-muted);
