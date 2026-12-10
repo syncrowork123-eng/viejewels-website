@@ -198,6 +198,7 @@
             </div>
             <input type="text" id="c-subject" name="subject" placeholder="Subject *" required />
             <textarea id="c-message" name="message" placeholder="Your message *" required></textarea>
+            <input type="text" id="c-website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" />
 
             <button class="primary-btn contact-submit-btn" type="submit" id="contact-submit-btn">Send Message</button>
             <p id="contact-form-status" class="contact-form-status"></p>
@@ -232,34 +233,13 @@
     </div>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <script src="script.js"></script>
   <script>
-    /* ── CONTACT FORM — EmailJS wiring ─────────────────────────────────
-       Reuses the same EmailJS account/service as checkout.html
-       (service_ht8azjl / public key 1OPjVCSh3Z-UuW3aG), but needs its
-       OWN template since checkout's template (template_tnlzzgy) expects
-       order-specific variables (order_summary, enquiry_id, etc.) that
-       don't apply here.
-
-       ACTION REQUIRED before this goes live:
-       1. In your EmailJS dashboard, create a new Email Template for
-          general contact inquiries.
-       2. Set the template's "To Email" field to hello@viejewels.com.
-       3. Add these variables to the template body — they match the
-          object keys sent in emailjs.send() below exactly:
-            {{from_name}}   {{from_phone}}   {{from_email}}
-            {{company}}     {{subject}}      {{message}}
-       4. Copy the new Template ID and paste it below, replacing
-          "REPLACE_WITH_NEW_TEMPLATE_ID".
+    /* ── CONTACT FORM ───────────────────────────────────────────────────
+       Sends through the Supabase Edge Function "contact-email" (Resend),
+       the same email system used for checkout confirmations.
+       SUPABASE_URL and SUPABASE_KEY come from script.js.
     ──────────────────────────────────────────────────────────────── */
-
-    const CONTACT_EMAILJS_SERVICE_ID  = "service_ht8azjl";
-    const CONTACT_EMAILJS_TEMPLATE_ID = "REPLACE_WITH_NEW_TEMPLATE_ID";
-    const CONTACT_EMAILJS_PUBLIC_KEY  = "1OPjVCSh3Z-UuW3aG";
-
-    emailjs.init(CONTACT_EMAILJS_PUBLIC_KEY);
-
     function setContactStatus(msg, type) {
       const el = document.getElementById("contact-form-status");
       el.textContent = msg;
@@ -276,6 +256,7 @@
       const company    = document.getElementById("c-company").value.trim();
       const subject    = document.getElementById("c-subject").value.trim();
       const message    = document.getElementById("c-message").value.trim();
+      const website    = document.getElementById("c-website").value; // hidden spam trap
 
       if (!from_name || !from_phone || !from_email || !subject || !message) {
         setContactStatus("Please fill in all required fields.", "is-error");
@@ -288,18 +269,20 @@
       setContactStatus("", null);
 
       try {
-        await emailjs.send(CONTACT_EMAILJS_SERVICE_ID, CONTACT_EMAILJS_TEMPLATE_ID, {
-          from_name,
-          from_phone,
-          from_email,
-          company: company || "—",
-          subject,
-          message,
+        const res = await fetch(SUPABASE_URL + "/functions/v1/contact-email", {
+          method: "POST",
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: "Bearer " + SUPABASE_KEY,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ from_name, from_phone, from_email, company, subject, message, website }),
         });
+        if (!res.ok) throw new Error(await res.text());
         setContactStatus("Thank you — your message has been sent. We'll be in touch shortly.", "is-success");
         document.getElementById("contact-form").reset();
       } catch (err) {
-        console.error("EmailJS send failed:", err);
+        console.error("Contact form send failed:", err);
         setContactStatus("Something went wrong sending your message. Please try again, or reach us via WhatsApp/Instagram directly.", "is-error");
       } finally {
         btn.disabled = false;
