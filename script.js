@@ -3447,8 +3447,9 @@ else vjInitTracking();
 // ── MEMBER LOUNGE: show the menu link only to approved clients ───────────
 // Approved = admin added their email under admin → Member Lounge AND they signed up with that confirmed email.
 async function vjLoungeNav() {
-  const a = vjAuth(), nav = document.querySelector(".nav-links");
-  if (!a || !nav || nav.querySelector('a[href="member-lounge.html"]')) return;
+  // Normal pages use .nav-links; the homepage has its own header (.slider-nav-desktop) and off-canvas menu (.site-menu-links)
+  const a = vjAuth(), navs = [...document.querySelectorAll(".nav-links, .slider-nav-desktop, .site-menu-links")];
+  if (!a || !navs.length) return;
   const key = "vj_lounge_" + a.user.id;
   let ok = null;
   try {
@@ -3469,12 +3470,15 @@ async function vjLoungeNav() {
     } catch { return; }
   }
   if (!ok) return;
-  const link = document.createElement("a");
-  link.href = "member-lounge.html";
-  link.textContent = "Member Lounge";
-  if (/member-lounge\.html$/.test(location.pathname)) link.setAttribute("aria-current", "page");
-  const kl = nav.querySelector('a[href="knowledge-lounge.html"]');
-  if (kl) kl.after(link); else nav.appendChild(link);
+  navs.forEach((nav) => {
+    if (nav.querySelector('a[href="member-lounge.html"]')) return;
+    const link = document.createElement("a");
+    link.href = "member-lounge.html";
+    link.textContent = "Member Lounge";
+    if (/member-lounge\.html$/.test(location.pathname)) link.setAttribute("aria-current", "page");
+    const kl = nav.querySelector('a[href="knowledge-lounge.html"]');
+    if (kl) kl.after(link); else nav.appendChild(link);
+  });
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", vjLoungeNav);
 else vjLoungeNav();
