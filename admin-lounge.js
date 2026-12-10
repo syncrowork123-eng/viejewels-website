@@ -75,7 +75,7 @@
         <div class="form-group"><label>Message</label><textarea id="ml-msg" rows="7"></textarea></div>
         <div class="ml-hint">Edit the message if you like, then send it your usual way.</div>
       </div>
-      <div class="modal-footer"><button class="btn btn-secondary" id="ml-copy">Copy</button><button class="btn btn-secondary" id="ml-wa">WhatsApp</button><button class="btn btn-primary" id="ml-mail">Email</button></div>
+      <div class="modal-footer"><button class="btn btn-secondary" id="ml-copy">Copy</button><button class="btn btn-secondary" id="ml-wa">WhatsApp</button><button class="btn btn-primary" id="ml-mail">Email (Gmail)</button></div>
     </div>`);
   const prodModal = mk(`
     <div class="modal" style="max-width:720px">
@@ -171,7 +171,12 @@
   }
   $("ml-copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("ml-msg").value); toast("Message copied."); } catch { $("ml-msg").select(); toast("Press Ctrl+C to copy.", "error"); } });
   $("ml-wa").addEventListener("click", () => { const ph = (invite.phone || "").replace(/\D/g, ""); window.open("https://wa.me/" + ph + "?text=" + encodeURIComponent($("ml-msg").value), "_blank"); });
-  $("ml-mail").addEventListener("click", () => { location.href = "mailto:" + encodeURIComponent(invite.email) + "?subject=" + encodeURIComponent("Your Vie Jewels Member Lounge invitation") + "&body=" + encodeURIComponent($("ml-msg").value); });
+  // Opens a Gmail compose window (not the computer's default mail app).
+// For Outlook instead, swap the URL for: "https://outlook.office.com/mail/deeplink/compose?to=" + enc(invite.email) + "&subject=" + enc(subject) + "&body=" + enc(body)
+$("ml-mail").addEventListener("click", () => {
+  const enc = encodeURIComponent, subject = "Your Vie Jewels Member Lounge invitation";
+  window.open("https://mail.google.com/mail/?view=cm&fs=1&to=" + enc(invite.email) + "&su=" + enc(subject) + "&body=" + enc($("ml-msg").value), "_blank");
+});
 
   function openProducts(c) { prodClient = c; $("ml-ptitle").textContent = `Private Products — ${c.full_name || c.email} (${c.member_code})`; $("ml-psku").value = ""; renderProd(); prodModal.classList.add("open"); }
   function renderProd() {
