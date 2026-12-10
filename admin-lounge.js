@@ -74,9 +74,10 @@
       <div class="modal-header"><h2>Invite Client</h2><button class="modal-close" data-close>×</button></div>
       <div class="modal-body">
         <div class="form-group"><label>Message</label><textarea id="ml-msg" rows="7"></textarea></div>
-        <div class="ml-hint">Edit the message if you like, then send it your usual way.</div>
+        <div class="ml-hint"><b>Send Invite Email</b> emails the client a personal one-click link from hello@viejewels.com (the text above is not used for it).
+          The buttons below send the text above yourself, by WhatsApp or Gmail.</div>
       </div>
-      <div class="modal-footer"><button class="btn btn-secondary" id="ml-copy">Copy</button><button class="btn btn-secondary" id="ml-wa">WhatsApp</button><button class="btn btn-primary" id="ml-mail">Email (Gmail)</button></div>
+      <div class="modal-footer"><button class="btn btn-primary" id="ml-send">Send Invite Email</button><button class="btn btn-secondary" id="ml-copy">Copy</button><button class="btn btn-secondary" id="ml-wa">WhatsApp</button><button class="btn btn-secondary" id="ml-mail">Email (Gmail)</button></div>
     </div>`);
   const prodModal = mk(`
     <div class="modal" style="max-width:720px">
@@ -112,7 +113,7 @@
       const secs = (c.sections || []).map(k => (SECTIONS.find(s => s[0] === k) || [0, k])[1]).join(", ") || "—";
       return `<tr><td class="ml-code">${esc(c.member_code)}</td>
         <td>${esc(c.full_name || "—")}<div style="font-size:12px;color:var(--text-muted)">${esc(c.email)}${c.company ? " · " + esc(c.company) : ""}</div></td>
-        <td><span class="ml-st s-${esc(c.status)}">${esc(STATUS_LABEL[c.status] || c.status)}</span></td>
+        <td><span class="ml-st s-${esc(c.status)}">${esc(STATUS_LABEL[c.status] || c.status)}</span>${c.invite_sent_at ? `<div class="ml-hint">Invite emailed ${esc(fmt(c.invite_sent_at))}</div>` : ""}</td>
         <td style="font-size:12px">${esc(secs)}</td><td>${n}</td><td style="font-size:12px">${esc(fmt(c.joined_at))}</td>
         <td><div class="actions-cell">
           <button class="btn btn-secondary btn-sm" data-act="edit" data-id="${c.id}">Edit</button>
@@ -170,6 +171,21 @@
     $("ml-msg").value = `Hello ${c.full_name || ""},\n\nYou have been invited to the Vie Jewels Member Lounge (Member ID ${c.member_code}) — your private space for your personal designs, order tracking and history.\n\nPlease create your account here, using this email address (${c.email}):\n${link}\n\nOnce you confirm your email, you will see the Member Lounge in the menu.\n\nWarm regards,\nVie Jewels`;
     inviteModal.classList.add("open");
   }
+  $("ml-send").addEventListener("click", async () => {
+    const b = $("ml-send"); b.disabled = true; b.textContent = "Sending…";
+    try {
+      const res = await fetch(SUPABASE_URL + "/functions/v1/invite-client", {
+        method: "POST",
+        headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + (await adminToken()), "Content-Type": "application/json" },
+        body: JSON.stringify({ client_id: invite.id }),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(out.error || ("Error " + res.status));
+      toast("Invite emailed to " + out.email + ".");
+      inviteModal.classList.remove("open"); load();
+    } catch (e) { toast("Could not send: " + e.message, "error"); }
+    finally { b.disabled = false; b.textContent = "Send Invite Email"; }
+  });
   $("ml-copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("ml-msg").value); toast("Message copied."); } catch { $("ml-msg").select(); toast("Press Ctrl+C to copy.", "error"); } });
   $("ml-wa").addEventListener("click", () => { const ph = (invite.phone || "").replace(/\D/g, ""); window.open("https://wa.me/" + ph + "?text=" + encodeURIComponent($("ml-msg").value), "_blank"); });
   // Opens a Gmail compose window (not the computer's default mail app).
