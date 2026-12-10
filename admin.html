@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- Admin version shown in the bottom-right badge. Raise by 0.1 on every change (1.9 -> 2.0). -->
-  <meta name="vj-admin-version" content="2.4" />
+  <meta name="vj-admin-version" content="2.5" />
   <title>Admin | Vie Jewels</title>
   <!-- Favicon: the 32px icon is embedded so it works even when the icon files are not next to this page -->
   <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAFa0lEQVR42u1XTWhc1xX+zr33zXszo5loLCmRAkpwQjCdRe1KVnZxDIFAQk3I4kLAMQYVLDtmFnKhXXQhXjddZVGG2rVsnMwQrWaVRaFxC/Vk1Sy8CWQwIemmjp002JLnzZuZ996993QxIyyVOJFpm4Ym3+rxfu75zvnuOfd7wA/4H4O2L9bW1gQAce0agKMArgFHjwIAXBiG7jtD9D++8NramgjD0P1sZeVlYvG0AA8cSAiwc6C8zfCHt9668LeTJ09ONhqNrVqt5gNAvV5Pjh+vlTc26t3l5eVSFEV9AKhUKv76+np/eXm5dOXKlUivruZx86ZttVrp8VqtvFEfvT8/Px+HYehUp9MhAFBQGQR+C2AgmIlIOElUFOReff75tRd9/7Y6c+ZMJUmSnnPuMQA3fd9WAHSVUhOFQiGz1sp+XxQB9AHsAxAVN4fTMXDrxIkTU6LbtbVazY/juBSGYQ8AyU6nw1pr2Wy+/cni4aWEQEeI6AsAKYA7RPSjqZk4W7/4+6uHDh2au3Tp0p2FhYXysWPHelG06S8tLaXWWul5niUiCaR85MgRjmOSBw7sH5ZKQbHZbN47ePDgTLPZ/GJxcfHxra2tzzudjtupLWmtxezsrEozdxXAjwH0AEiAGODACn4hi+MbbmKi6A0GqbVWSiltkhRpH4DYj1kpJYwxblSJopmeZi+KotT3fT9JkqRUKuWUUrZer3fHsVmMCXC1WuV6vZ5YcucAOIDGz9gBENJR3fd9S8YEURQlUk4Ubt0qpkRZsEmb1tqSlFIKpZRVSvnAl2mSiHyhUEg5CIJKpWKSJMnvDA4A2wQQhqHTWsvLFy5cZ8dvArwPQDaqArrMvASoXzYvXvxsampqUqksnZ7OKd/PqFwuk3N3Za8nRL9UIgDw/Sc8pbJ0MBiUky3Ri2M3NT8//4/thB/UXqS1FgBkZd/MVSI6uC0FAY6BojX2pcEg6kxOTnpdAPksoyTJm4kJI7tdQIie9X1feZ7Hzjm3maY5L02NEMI2Go2tndnvqsBOZq1WKzXkVgEYZhYAM4OZGSykfDMIAmWtlUVr5SjbgcqyjEw+I9/3FQD0+0IMlVL5QsGVSiXvq4JjXN5d2O6KjWbz1uLCs4IEvQRQBJAiwgDgZ4RUdPdO8KdcblhK0xREREOlqExExhjBXBBERDlkMH0OiOyX169fdw8z4e5LMTXzHoF+AiDa7gpm5AnudWOSv0opJ4wxZvfneRjPEA3hGZO7u7Gxe+PthHgAAa5Wq9xqtVJnsDrajKOuYDATgUEIx8MGQOBlmVKZGgEYeCJBIQiQfV3wr5RgG+12m7XW8p13GrcXFg8TEb0MICJAMSMhoieEkMUhcZuFKwYeYIeQRFYJITylSM7Nzf293W67f+eQIa21qFQqgsj7IwiL21Iw4MAogO0vAPcXa2WRKLNADgAHWdb/9EEbby8S7JJifX09A+jcfSmIAYAIBiTPWUsHrDC+tWLCOTMLZNFegn+tBP8qRbP59u3Di88yg386ng2KCBkRpiHwOFn+UAiaEULIe/c2P+h0Ovim4HsiMG5NaK3l/v1PftDrDZ4jwlNEGI6lSASJJx27wBqbCwL1bqPRiPbqIcQefQNXq1UOw9CAcY4ZyUgKZgIEwLFS6jWl5M3z589/rrWWe8n+oZ2O1lq2Wi27svLGKgO/GR3bLAAqM/P7c7Mzr4zPFd4rAfEwBFqtltNayxs3PqqD8D6ARxhEAGJn6ec7vCPvdU3xkBaOq9Uqt9ttMxpQFBMww879+vLl332stZbfioEda4yVlbO/Wjl99s87731rLpmZ6dSpU4XTp08/+t92zt/tHxtm/n5m/v+DfwJ99pPNWfVYrwAAAABJRU5ErkJggg==" />
@@ -1782,6 +1782,7 @@
         <div class="form-group"><label>Variant Label</label><input type="text" id="f-variant-label" placeholder="e.g. 4 mm wide, 3 stones" oninput="dfRender()" /></div>
         <div class="form-group"><label>Band Width (mm)</label><input type="number" id="f-band-width" step="0.01" min="0" placeholder="e.g. 4" oninput="dfRender()" /></div>
         <div class="form-group"><label>Band Thickness (mm)</label><input type="number" id="f-band-thick" step="0.01" min="0" placeholder="e.g. 1.8" oninput="dfRender()" /></div>
+        <div class="form-group"><label>Main Product <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:var(--text-muted)">— the one shown in the gallery</span></label><select id="f-family-main" onchange="dfRender()"><option value="false">No</option><option value="true">Yes — show this one in the gallery</option></select></div>
       </div>
       <div id="df-panel"></div>
           </div>
@@ -3472,11 +3473,17 @@ async function loadProducts(){
       "product_set_links!product_set_links_product_id_fkey(id,linked_product_id)"
     ].join(",");
     try{
-      allProducts=await sb("products?select="+SELECT+","+DF_COLS+"&order=sort_order.asc,name.asc");
-      DF_READY=true;
+      allProducts=await sb("products?select="+SELECT+","+DF_COLS+","+DF_MAIN_COL+"&order=sort_order.asc,name.asc");
+      DF_READY=true; DF_MAIN=true;
     }catch(e){
-      DF_READY=false;      // migration not run yet: load without the design-family columns
-      allProducts=await sb("products?select="+SELECT+"&order=sort_order.asc,name.asc");
+      DF_MAIN=false;
+      try{
+        allProducts=await sb("products?select="+SELECT+","+DF_COLS+"&order=sort_order.asc,name.asc");
+        DF_READY=true;     // first migration run, "main product" column not added yet
+      }catch(e2){
+        DF_READY=false;    // migration not run yet: load without the design-family columns
+        allProducts=await sb("products?select="+SELECT+"&order=sort_order.asc,name.asc");
+      }
     }
     srLoaded = true;
     // Show every image with the correct ImageKit ID straight away (no re-picking needed).
@@ -4391,7 +4398,11 @@ function renderSetChips(){
 // "Design Family" name. The storefront can then show ONE design with width / thickness / stone options,
 // while every product keeps its own SKU, weights, stones and photos.
 let DF_READY = false;                 // true once the 4 columns exist in Supabase (design-family-migration.sql)
+let DF_MAIN  = false;                 // true once the is_family_main column exists too
 const DF_COLS = "design_family,variant_label,band_width_mm,band_thickness_mm";
+const DF_MAIN_COL = "is_family_main";
+// safe value for a case-insensitive exact match on design_family (escapes LIKE wildcards)
+const dfIlike = f => encodeURIComponent(String(f||"").trim().replace(/[*%]/g,"").replace(/[\\_]/g,m=>"\\"+m));
 const dfNorm = v => String(v||"").trim().toLowerCase();
 const dfMm   = n => (n===null || n===undefined || n==="" || isNaN(+n)) ? "" : (Math.round(+n*100)/100)+" mm";
 
@@ -4411,11 +4422,18 @@ function dfNameTag(p){
   if(!p.design_family) return "";
   const n = allProducts.filter(o=>dfNorm(o.design_family)===dfNorm(p.design_family)).length;
   const bits = [p.variant_label, dfMm(p.band_width_mm) && "W "+dfMm(p.band_width_mm), dfMm(p.band_thickness_mm) && "T "+dfMm(p.band_thickness_mm)].filter(Boolean);
-  return `<div class="df-tag"><b>${esc(p.design_family)}</b> (${n})${bits.length?" · "+esc(bits.join(" · ")):""}</div>`;
+  return `<div class="df-tag"><b>${esc(p.design_family)}</b> (${n})${p.is_family_main?" · <b>★ main</b>":""}${bits.length?" · "+esc(bits.join(" · ")):""}</div>`;
 }
 function dfInit(){
-  const warn=document.getElementById("df-schema-warn"); if(warn) warn.style.display = DF_READY ? "none" : "block";
+  const warn=document.getElementById("df-schema-warn");
+  if(warn){
+    warn.style.display = (DF_READY && DF_MAIN) ? "none" : "block";
+    warn.innerHTML = DF_READY
+      ? '<strong>One more database step.</strong> Run <code>design-family-migration.sql</code> again to add the Main Product option. It is safe to run twice.'
+      : '<strong>One-time database step needed.</strong> Run <code>design-family-migration.sql</code> in the Supabase SQL editor, then reload this page. Until then these fields are not saved.';
+  }
   ["f-family","f-variant-label","f-band-width","f-band-thick"].forEach(i=>{ const el=document.getElementById(i); if(el) el.disabled=!DF_READY; });
+  { const m=document.getElementById("f-family-main"); if(m) m.disabled=!DF_MAIN; }
   const dl=document.getElementById("df-family-list");
   if(dl){
     const fams=[...new Set(allProducts.map(o=>(o.design_family||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
@@ -4431,10 +4449,10 @@ function dfRender(){
     return;
   }
   const num = v => { const n=parseFloat(v); return isNaN(n)||n<=0 ? null : n; };
-  const me = {self:true, id:editingProductId, sku:gv("f-sku")||"(new)", label:gv("f-variant-label"), w:num(gv("f-band-width")), t:num(gv("f-band-thick")), stones:productStoneRows};
+  const me = {self:true, main:gv("f-family-main")==="true", id:editingProductId, sku:gv("f-sku")||"(new)", label:gv("f-variant-label"), w:num(gv("f-band-width")), t:num(gv("f-band-thick")), stones:productStoneRows};
   const sibs = allProducts
     .filter(o=>String(o.id)!==String(editingProductId) && dfNorm(o.design_family)===dfNorm(fam))
-    .map(o=>({id:o.id, sku:o.sku||"—", label:o.variant_label||"", w:num(o.band_width_mm), t:num(o.band_thickness_mm), stones:o.product_stones||[]}));
+    .map(o=>({id:o.id, main:!!o.is_family_main, sku:o.sku||"—", label:o.variant_label||"", w:num(o.band_width_mm), t:num(o.band_thickness_mm), stones:o.product_stones||[]}));
   const all=[me,...sibs];
 
   const sig = x => [x.w??"", x.t??"", dfStoneSig(x.stones)].join("|");
@@ -4448,6 +4466,9 @@ function dfRender(){
   const blanks = all.filter(x=>x.w===null && x.t===null);
 
   const warns=[];
+  const mains=all.filter(x=>x.main);
+  if(DF_MAIN && mains.length>1) warns.push(`More than one product is set as main (<strong>${mains.map(m=>esc(m.sku)).join(", ")}</strong>). Pick one.`);
+  if(DF_MAIN && sibs.length && !mains.length) warns.push(`No main product chosen yet. The gallery shows whichever of these comes first.`);
   if(dupes.length) warns.push(`Same width, thickness and stones as <strong>${dupes.map(d=>esc(d.sku)).join(", ")}</strong>. Change what makes this one different, or it will look like a duplicate on the product page.`);
   if(sibs.length && blanks.length) warns.push(`Width and thickness are blank on <strong>${blanks.map(b=>esc(b.sku)).join(", ")}</strong>. Fill them in if the band differs.`);
 
@@ -4457,6 +4478,7 @@ function dfRender(){
       <td>${dfMm(x.w)||'<span class="df-miss">—</span>'}</td>
       <td>${dfMm(x.t)||'<span class="df-miss">—</span>'}</td>
       <td>${esc(dfStoneText(x.stones))||'<span class="df-miss">—</span>'}</td>
+      <td>${x.main?'<strong style="color:var(--accent)">★ Main</strong>':(DF_MAIN&&!x.self?`<button type="button" class="df-link" onclick="dfMakeMain('${esc(String(x.id))}')">Make main</button>`:'<span class="df-miss">—</span>')}</td>
       <td>${x.self?"":`<button type="button" class="df-link" onclick="dfOpen('${esc(String(x.id))}')">Open</button>`}</td>
     </tr>`;
 
@@ -4464,9 +4486,19 @@ function dfRender(){
     <div class="df-head"><strong>${all.length} ${all.length===1?"product":"products"} in “${esc(fam)}”</strong>
       <span>${sibs.length ? (varies.length ? "Options on the product page: "+varies.join(", ") : "No difference between these yet") : "First product in this family"}</span></div>
     ${warns.map(w=>`<div class="df-warn">${w}</div>`).join("")}
-    <div class="df-scroll"><table class="df-tbl"><thead><tr><th>SKU</th><th>Variant</th><th>Width</th><th>Thickness</th><th>Stones</th><th></th></tr></thead>
+    <div class="df-scroll"><table class="df-tbl"><thead><tr><th>SKU</th><th>Variant</th><th>Width</th><th>Thickness</th><th>Stones</th><th>Gallery</th><th></th></tr></thead>
     <tbody>${all.map(row).join("")}</tbody></table></div>
   </div>`;
+}
+async function dfMakeMain(id){
+  const fam=gv("f-family"); if(!fam || !DF_MAIN) return;
+  try{
+    await sb("products?design_family=ilike."+dfIlike(fam),"PATCH",{is_family_main:false});
+    await sb("products?id=eq."+id,"PATCH",{is_family_main:true});
+    allProducts.forEach(o=>{ if(dfNorm(o.design_family)===dfNorm(fam)) o.is_family_main = String(o.id)===String(id); });
+    sv("f-family-main","false");          // this product is no longer the main one
+    dfRender(); toast("Main product for the gallery updated.");
+  }catch(e){ toast("Error: "+e.message,"error"); console.error(e); }
 }
 async function dfOpen(id){
   // same behaviour as the Prev / Next arrows: save first if something changed, then switch product
@@ -4565,7 +4597,8 @@ function openProductModal(id=null){
 
   { const _dp = id ? allProducts.find(x=>String(x.id)===String(id)) : null;
     sv("f-family",_dp?.design_family||""); sv("f-variant-label",_dp?.variant_label||"");
-    sv("f-band-width",_dp?.band_width_mm??""); sv("f-band-thick",_dp?.band_thickness_mm??""); }
+    sv("f-band-width",_dp?.band_width_mm??""); sv("f-band-thick",_dp?.band_thickness_mm??"");
+    sv("f-family-main",String(!!_dp?.is_family_main)); }
   dfInit();
   sv("f-media-url",""); sv("f-media-alt",""); sv("f-media-type","image");
   sv("f-media-host", activeMediaProvider);
@@ -5358,12 +5391,18 @@ async function saveProduct(opts){
       band_width_mm:     parseFloat(gv("f-band-width"))||null,
       band_thickness_mm: parseFloat(gv("f-band-thick"))||null,
     }),
+    ...(DF_MAIN && { is_family_main: !!gv("f-family") && gv("f-family-main")==="true" }),
   };
 
   try {
     let pid=editingProductId;
     if(editingProductId) await sb("products?id=eq."+editingProductId,"PATCH",payload);
     else { const r=await sb("products","POST",payload); pid=r[0].id; }
+    // only one main product per family: clear the flag on the others
+    if(pid && DF_MAIN && payload.is_family_main){
+      try{ await sb("products?design_family=ilike."+dfIlike(gv("f-family"))+"&id=neq."+pid,"PATCH",{is_family_main:false}); }
+      catch(e){ console.error("clear other main products:",e); }
+    }
 
     if(pid){
       // Tags
