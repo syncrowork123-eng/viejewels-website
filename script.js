@@ -516,6 +516,7 @@ function productCardHtml(p) {
       <h3 class="product-card-name">${esc(p.name || "Untitled")}</h3>
       ${p.sku ? `<p class="product-card-sku">${esc(p.sku)}</p>` : ""}
       ${p.short_description ? `<p class="product-card-desc">${esc(p.short_description)}</p>` : ""}
+      ${p._famCount > 1 ? `<p class="product-card-options">${p._famCount} options</p>` : ""}
       <p class="product-card-price">${fmtPrice(p)}</p>
       ${productCardStonesHtml(p)}
     </div>
@@ -1884,7 +1885,27 @@ function storeGalleryOrder(list) {
   } catch (e) {}
 }
 
+// ── DESIGN FAMILIES ─────────────────────────────────────────────────────
+// Products that share a Design Family (same design, different band width / thickness / stones)
+// are shown as ONE card in the gallery. The first member in the current order represents the
+// family; the product page then offers the other options. Products with no family are untouched.
+function _famKey(p) { return String(p.design_family || "").trim().toLowerCase() || null; }
+function collapseDesignFamilies(list) {
+  const counts = new Map();
+  (list || []).forEach((p) => { const k = _famKey(p); if (k) counts.set(k, (counts.get(k) || 0) + 1); });
+  const seen = new Set();
+  const out = [];
+  (list || []).forEach((p) => {
+    const k = _famKey(p);
+    p._famCount = k ? counts.get(k) : 0;
+    if (k) { if (seen.has(k)) return; seen.add(k); }
+    out.push(p);
+  });
+  return out;
+}
+
 function applyProductList(list) {
+  list = collapseDesignFamilies(list);
   const el = document.querySelector("[data-product-grid]");
   const countEl = document.querySelector("[data-product-count]");
   _filteredList = list;
