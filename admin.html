@@ -1624,6 +1624,7 @@
       <div class="form-grid">
         <div class="form-group"><label>SKU (Unique) *</label><input type="text" id="f-sku" placeholder="E.G. VB1002" oninput="onSkuInput()" onchange="syncStdImagesFromSku()" /><div class="form-hint" id="f-sku-hint" style="color:#c0392b;font-weight:600"></div></div>
         <div class="form-group"><label>Design Name</label><input type="text" id="f-name" placeholder="e.g. Petralia" /><div class="form-hint" id="f-name-hint"></div></div>
+        <div class="form-group"><label>Private for client</label><select id="f-private-client"><option value="">— Public (everyone) —</option></select><div class="form-hint">Pick a Member Lounge client to make this design visible to that client only.</div></div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px">
         <button type="button" class="btn btn-secondary btn-sm" id="pm-suggest-btn" onclick="pmSuggest()" title="Suggest a design name, short description and product story">✨ Suggest text</button>
@@ -4544,6 +4545,7 @@ function openProductModal(id=null){
   pmSugReset();
   clearTimeout(skuTimer); showSkuError("");
   document.getElementById("product-modal-title").textContent=id?"Edit Product":"Add Product";
+  fillPrivateClient(id ? ((allProducts.find(x=>String(x.id)===String(id))||{}).private_client_id||"") : "");
 
   populateProductJewelTypeDropdown();
   populateProductSizeDropdown('');   // reset size field to its default mode
@@ -5318,6 +5320,19 @@ function removeProductMedia(index){
 }
 
 // ── Unique SKU check (ignores letter case; a product may keep its own SKU) ──
+// ── Member Lounge: "Private for client" dropdown ──
+async function fillPrivateClient(selected){
+  const el=document.getElementById("f-private-client");
+  window.__loungeReady=false;
+  if(!el) return;
+  try{
+    const list=await sb("lounge_clients?select=id,member_code,full_name,email&order=member_code.asc");
+    el.innerHTML='<option value="">— Public (everyone) —</option>'+list.map(c=>
+      `<option value="${esc(c.id)}">${esc(c.member_code)} · ${esc(c.full_name||c.email)}</option>`).join("");
+    el.value=selected||"";
+    window.__loungeReady=true;   // only now may Save write the private_client_id column
+  }catch(e){ console.warn("Member Lounge clients not available:", e.message); }
+}
 let skuTimer = null;
 function showSkuError(text){
   document.getElementById("f-sku-hint").textContent = text;
@@ -5379,6 +5394,7 @@ async function saveProduct(opts){
     stock_status: gv("f-stock-status")||'In Stock',
     sort_order: parseInt(gv("f-sort-order"))||0,
     is_active: gv("f-active")==="true",
+    ...(window.__loungeReady && {private_client_id: gv("f-private-client")||null}),
     size: sizeVal,
     stone: stoneText,
     net_weight_18k:   parseFloat(gv("f-wt-18k"))||0,
@@ -9863,6 +9879,7 @@ async function jcfixApply(){
 }
 </script>
 <script src="admin-members.js"></script>
+<script src="admin-lounge.js"></script>
 <script>
 /* Collection Themes (built in; no separate file needed) */
 /* Vie Jewels — Admin → Masters → Collection Themes
