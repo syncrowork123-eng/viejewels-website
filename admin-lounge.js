@@ -4,6 +4,7 @@
 // Uses globals from admin.html: sb(), esc(), toast(), openConfirm(), openProductModal(), loadProducts()
 // ════════════════════════════════════════════════════════════════
 (function () {
+  const INVITE_FROM_ACCOUNT = "hello@viejewels.com"; // Gmail account the invite email is composed from
   const SECTIONS = [["private", "Private Collection"], ["orders", "Order Tracking & History"], ["enquiries", "Enquiries"]];
   const STATUS_LABEL = { invited: "Invited (not signed up yet)", active: "Active", suspended: "Suspended" };
   let clients = [], privProducts = [], editing = null, prodClient = null;
@@ -175,7 +176,7 @@
 // For Outlook instead, swap the URL for: "https://outlook.office.com/mail/deeplink/compose?to=" + enc(invite.email) + "&subject=" + enc(subject) + "&body=" + enc(body)
 $("ml-mail").addEventListener("click", () => {
   const enc = encodeURIComponent, subject = "Your Vie Jewels Member Lounge invitation";
-  window.open("https://mail.google.com/mail/?view=cm&fs=1&to=" + enc(invite.email) + "&su=" + enc(subject) + "&body=" + enc($("ml-msg").value), "_blank");
+  window.open("https://mail.google.com/mail/?authuser=" + enc(INVITE_FROM_ACCOUNT) + "&view=cm&fs=1&to=" + enc(invite.email) + "&su=" + enc(subject) + "&body=" + enc($("ml-msg").value), "_blank");
 });
 
   function openProducts(c) { prodClient = c; $("ml-ptitle").textContent = `Private Products — ${c.full_name || c.email} (${c.member_code})`; $("ml-psku").value = ""; renderProd(); prodModal.classList.add("open"); }
