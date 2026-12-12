@@ -5,7 +5,7 @@
 // ════════════════════════════════════════════════════════════════
 (function () {
   const INVITE_FROM_ACCOUNT = "hello@viejewels.com"; // Gmail account the invite email is composed from
-  const SECTIONS = [["private", "Private Collection"], ["orders", "Order Tracking & History"], ["enquiries", "Enquiries"]];
+  const SECTIONS = [["private", "Private Collection"], ["orders", "My VIE Order Journey"], ["enquiries", "Enquiries"]];
   const STATUS_LABEL = { invited: "Invited (not signed up yet)", active: "Active", suspended: "Suspended" };
   let clients = [], privProducts = [], editing = null, prodClient = null;
 
