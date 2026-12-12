@@ -15,19 +15,26 @@
     #ml-landing,#ml-nomember,#ml-app{display:none}
 
     /* ── LANDING (signed-out): full-page banner + sign in ── */
-    #ml-landing{position:fixed;inset:0;z-index:1000;overflow-y:auto;align-items:center;justify-content:center;text-align:center;padding:76px 20px 40px;color:#f6efe0;background:#14110d}
+    #ml-landing{position:fixed;inset:0;z-index:1000;overflow:hidden;align-items:center;justify-content:center;text-align:center;color:#f6efe0;background:#14110d}
     body.ml-landing-on{overflow:hidden}
     body.ml-landing-on .site-footer{visibility:hidden}
-    /* layer 1: the banner picture, shown at full strength (no darkening) */
-    .ml-bg{position:fixed;inset:0;background-color:#14110d;background-image:var(--ml-banner);background-position:center;background-size:cover;background-repeat:no-repeat}
-    /* layer 2: frosted glass. Clear until the login window is hovered / used, then it blurs everything around the window */
-    .ml-frost{position:fixed;inset:0;pointer-events:none;background:rgba(255,255,255,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:backdrop-filter .5s ease,-webkit-backdrop-filter .5s ease,background .5s ease}
-    #ml-landing.is-frosted .ml-frost{background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-    /* layer 3: always sharp */
+    /* the banner picture: sharp until the login window opens, then blurred */
+    .ml-bg{position:fixed;inset:0;background-color:#14110d;background-image:var(--ml-banner);background-position:center;background-size:cover;background-repeat:no-repeat;transition:filter .6s ease,transform .6s ease}
+    #ml-landing.is-open .ml-bg{filter:blur(20px);transform:scale(1.07)}
     .ml-top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:22px 30px;z-index:2}
     .ml-top a{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#fff;text-decoration:none;text-shadow:0 1px 10px rgba(0,0,0,.65)}
     .ml-top a:hover{text-decoration:underline;text-underline-offset:5px}
-    .ml-hero-in{position:relative;z-index:1;width:100%;max-width:460px;margin:auto;padding:44px 38px 38px;background:rgba(12,10,8,.62);border:1px solid rgba(216,188,114,.38);border-radius:4px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+
+    /* the gate: just one button. Hovering it (or tapping it) opens the login window in the same spot */
+    .ml-gate{position:relative;z-index:3}
+    .ml-open{padding:20px 46px;border:0;border-radius:2px;cursor:pointer;font-size:12.5px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:#1a140a;background:linear-gradient(135deg,#f6e3ab,#c9a24a 55%,#a8862f);box-shadow:0 16px 44px rgba(0,0,0,.45);transition:opacity .3s ease,visibility .3s ease,transform .25s ease}
+    .ml-open:hover{transform:translateY(-1px)}
+    #ml-landing.is-open .ml-open{opacity:0;visibility:hidden}
+    .ml-hero-in{position:fixed;top:50%;left:50%;z-index:4;width:calc(100% - 32px);max-width:460px;max-height:calc(100vh - 32px);overflow-y:auto;box-sizing:border-box;padding:44px 38px 38px;background:rgba(12,10,8,.66);border:1px solid rgba(216,188,114,.4);border-radius:4px;box-shadow:0 30px 80px rgba(0,0,0,.5);
+      opacity:0;visibility:hidden;transform:translate(-50%,-47%) scale(.97);transition:opacity .35s ease,transform .35s ease,visibility .35s ease}
+    #ml-landing.is-open .ml-hero-in{opacity:1;visibility:visible;transform:translate(-50%,-50%) scale(1)}
+    .ml-close{position:absolute;top:10px;right:12px;width:34px;height:34px;border:0;background:none;color:#d8bc72;font-size:24px;line-height:1;cursor:pointer}
+    .ml-close:hover{color:#fff}
     .ml-eyebrow{font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:#d8bc72;margin:0 0 18px}
     .ml-hero-in h1{font-family:var(--font-display);font-weight:300;font-size:clamp(30px,5vw,46px);line-height:1.18;letter-spacing:.03em;color:#fbf6ea;margin:0 0 14px}
     .ml-hero-in .ml-sub{font-size:13.5px;line-height:1.85;color:#e6dcc6;margin:0 auto 34px;max-width:380px}
@@ -197,9 +204,11 @@
     <!-- SIGNED OUT: full-page banner, sign in, "By invitation only" -->
     <section id="ml-landing" aria-labelledby="ml-landing-title">
       <div class="ml-bg"></div>
-      <div class="ml-frost"></div>
       <div class="ml-top"><a href="index.html">&larr; Vie Jewels</a><a href="contact.html">Contact Us</a></div>
-      <div class="ml-hero-in" id="ml-panel">
+      <div class="ml-gate" id="ml-gate">
+        <button type="button" class="ml-open" id="ml-open" aria-expanded="false" aria-controls="ml-panel">Enter the Lounge</button>
+        <div class="ml-hero-in" id="ml-panel" role="dialog" aria-label="Member Lounge sign in">
+        <button type="button" class="ml-close" id="ml-close" aria-label="Close">&times;</button>
         <p class="ml-eyebrow">Member Lounge</p>
         <h1 id="ml-landing-title">Your Private Lounge</h1>
         <p class="ml-sub">A private space for our clients &mdash; your orders, enquiries and personal designs, all in one place.</p>
@@ -215,6 +224,7 @@
         </form>
         <p class="ml-invite">By invitation only</p>
         <p class="ml-invite-note">Sign in with the email and password you set up when you accepted your invitation.</p>
+        </div>
       </div>
     </section>
 
@@ -394,13 +404,20 @@
       PANES.forEach((x) => { $(x).style.display = x === id ? (x === "ml-landing" ? "flex" : "block") : "none"; });
       document.body.classList.toggle("ml-landing-on", id === "ml-landing");
     };
-    /* frost everything around the login window while it is hovered or being used (hover for mouse, focus for touch / keyboard) */
+    /* the login window opens when the Enter button (or the window itself) is hovered, tapped, or focused, and closes shortly after the pointer leaves */
     (function () {
-      const land = $("ml-landing"), panel = $("ml-panel");
-      const on = () => land.classList.add("is-frosted");
-      const off = () => { if (!panel.matches(":hover") && !panel.contains(document.activeElement)) land.classList.remove("is-frosted"); };
-      panel.addEventListener("mouseenter", on); panel.addEventListener("mouseleave", off);
-      panel.addEventListener("focusin", on); panel.addEventListener("focusout", () => setTimeout(off, 0));
+      const land = $("ml-landing"), gate = $("ml-gate"), panel = $("ml-panel"), openBtn = $("ml-open");
+      let t = null;
+      const set = (v) => { land.classList.toggle("is-open", v); openBtn.setAttribute("aria-expanded", v ? "true" : "false"); };
+      const open = () => { clearTimeout(t); set(true); };
+      const busy = () => panel.contains(document.activeElement) && document.activeElement.tagName === "INPUT";
+      const closeSoon = () => { clearTimeout(t); t = setTimeout(() => { if (!gate.matches(":hover") && !busy()) set(false); }, 350); };
+      gate.addEventListener("mouseenter", open);
+      gate.addEventListener("mouseleave", closeSoon);
+      panel.addEventListener("focusout", () => setTimeout(closeSoon, 0));
+      openBtn.addEventListener("click", () => { open(); setTimeout(() => $("ml-user").focus(), 60); });   // touch / keyboard
+      $("ml-close").addEventListener("click", () => { clearTimeout(t); if (document.activeElement) document.activeElement.blur(); set(false); openBtn.focus(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && land.classList.contains("is-open")) $("ml-close").click(); });
     })();
     const setHead = () => { const h = document.querySelector(".site-header"); document.documentElement.style.setProperty("--ml-head", (h ? h.offsetHeight : 150) + "px"); };
     setHead(); window.addEventListener("resize", setHead); window.addEventListener("load", setHead);
