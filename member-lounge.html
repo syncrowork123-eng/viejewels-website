@@ -7,8 +7,8 @@
   <meta name="robots" content="noindex, nofollow" />
   <link rel="stylesheet" href="styles.css" />
   <style>
-    /* ── BANNER: to use your own image, upload it to /assets and change this one line ── */
-    :root{--ml-banner:url("assets/member-lounge-banner.svg")}
+    /* ── BANNER: /assets/member-lounge-banner.png is used first; the .svg placeholder is the fallback ── */
+    :root{--ml-banner:url("/assets/member-lounge-banner.png"),url("/assets/member-lounge-banner.svg")}
 
     html{scroll-behavior:smooth}
     #ml-loading{display:block;text-align:center;color:#8a7f69;font-size:13px;padding:90px 0}
@@ -16,7 +16,7 @@
 
     /* ── LANDING (signed-out): full-page banner + sign in ── */
     #ml-landing{position:relative;min-height:calc(100vh - var(--ml-head,150px));align-items:center;justify-content:center;text-align:center;padding:64px 20px;color:#f6efe0;
-      background:linear-gradient(rgba(12,10,8,.50),rgba(12,10,8,.74)),var(--ml-banner) center/cover no-repeat #14110d}
+      background-color:#14110d;background-image:linear-gradient(rgba(12,10,8,.50),rgba(12,10,8,.74)),var(--ml-banner);background-position:center;background-size:cover;background-repeat:no-repeat}
     .ml-hero-in{width:100%;max-width:440px;margin:0 auto}
     .ml-eyebrow{font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:#d8bc72;margin:0 0 18px}
     .ml-hero-in h1{font-family:var(--font-display);font-weight:300;font-size:clamp(30px,5vw,46px);line-height:1.18;letter-spacing:.03em;color:#fbf6ea;margin:0 0 14px}
