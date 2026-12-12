@@ -7,25 +7,105 @@
   <meta name="robots" content="noindex, nofollow" />
   <link rel="stylesheet" href="styles.css" />
   <style>
+    /* ── BANNER: to use your own image, upload it to /assets and change this one line ── */
+    :root{--ml-banner:url("assets/member-lounge-banner.svg")}
+
+    html{scroll-behavior:smooth}
+    #ml-loading{display:block;text-align:center;color:#8a7f69;font-size:13px;padding:90px 0}
+    #ml-landing,#ml-nomember,#ml-app{display:none}
+
+    /* ── LANDING (signed-out): full-page banner + sign in ── */
+    #ml-landing{position:relative;min-height:calc(100vh - var(--ml-head,150px));align-items:center;justify-content:center;text-align:center;padding:64px 20px;color:#f6efe0;
+      background:linear-gradient(rgba(12,10,8,.50),rgba(12,10,8,.74)),var(--ml-banner) center/cover no-repeat #14110d}
+    .ml-hero-in{width:100%;max-width:440px;margin:0 auto}
+    .ml-eyebrow{font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:#d8bc72;margin:0 0 18px}
+    .ml-hero-in h1{font-family:var(--font-display);font-weight:300;font-size:clamp(30px,5vw,46px);line-height:1.18;letter-spacing:.03em;color:#fbf6ea;margin:0 0 14px}
+    .ml-hero-in .ml-sub{font-size:13.5px;line-height:1.85;color:#e6dcc6;margin:0 auto 34px;max-width:380px}
+    .ml-form{display:grid;gap:14px;text-align:left}
+    .ml-form label{display:block;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#d8bc72;margin:0 0 7px}
+    .ml-form input{width:100%;box-sizing:border-box;padding:14px 16px;font-size:14px;font-family:var(--font,inherit);color:#fbf6ea;background:rgba(255,255,255,.08);border:1px solid rgba(216,188,114,.45);border-radius:2px;outline:none;backdrop-filter:blur(6px);transition:border-color .2s,background .2s}
+    .ml-form input::placeholder{color:rgba(246,239,224,.45)}
+    .ml-form input:focus{border-color:#e8cd85;background:rgba(255,255,255,.13)}
+    .ml-enter{margin-top:6px;width:100%;padding:16px 20px;border:0;border-radius:2px;cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;color:#1a140a;background:linear-gradient(135deg,#f0d78f,#c9a24a 55%,#a8862f);box-shadow:0 14px 36px rgba(0,0,0,.35);transition:transform .2s,box-shadow .2s,opacity .2s}
+    .ml-enter:hover{transform:translateY(-1px);box-shadow:0 18px 42px rgba(0,0,0,.45)}
+    .ml-enter:disabled{opacity:.6;cursor:wait;transform:none}
+    .ml-err{display:none;font-size:12.5px;line-height:1.6;color:#ffd9d2;background:rgba(160,60,50,.28);border:1px solid rgba(255,170,150,.35);border-radius:2px;padding:10px 12px;text-align:left}
+    .ml-err.show{display:block}
+    .ml-links{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:4px;font-size:12px}
+    .ml-links a{color:#e6dcc6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(216,188,114,.55)}
+    .ml-links a:hover{color:#fff}
+    .ml-invite{display:flex;align-items:center;gap:16px;margin:34px 0 0;color:#d8bc72;font-size:11px;letter-spacing:.42em;text-transform:uppercase}
+    .ml-invite::before,.ml-invite::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(216,188,114,.6))}
+    .ml-invite::after{transform:scaleX(-1)}
+    .ml-invite-note{font-size:12px;line-height:1.8;color:#cfc4ac;margin:12px auto 0;max-width:340px}
+
+    /* ── NOT LINKED TO AN INVITATION ── */
     .ml-page{max-width:1080px;margin:0 auto;padding:10px 20px 70px}
-    .ml-box{display:none;max-width:560px;margin:30px auto;text-align:center;border:1px solid #e3d9c2;border-radius:10px;background:#fff;padding:36px 28px}
+    .ml-box{max-width:560px;margin:40px auto;text-align:center;border:1px solid #e3d9c2;border-radius:10px;background:#fff;padding:36px 28px}
     .ml-box h2{font-family:var(--font-display);font-size:16px;font-weight:400;letter-spacing:.16em;text-transform:uppercase;margin:0 0 12px}
     .ml-box p{font-size:13px;color:#6f6a60;line-height:1.8;margin:0 0 18px}
-    #ml-loading{display:block;text-align:center;color:#8a7f69;font-size:13px;padding:60px 0}
-    #ml-member{display:none}
-    .ml-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:0 0 40px}
-    .ml-tile{display:block;border:1px solid #e3d9c2;border-radius:10px;background:#fff;padding:22px 20px;text-decoration:none;color:inherit;transition:box-shadow .2s,border-color .2s}
-    .ml-tile:hover{border-color:#c9b27c;box-shadow:0 10px 28px rgba(22,20,18,.08)}
-    .ml-tile h3{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#8f7236;margin:0 0 6px}
-    .ml-tile p{font-size:12.5px;color:#6f6a60;line-height:1.7;margin:0}
+    .ml-linkbtn{background:none;border:0;padding:0;font:inherit;color:#8f7236;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+    /* ── MEMBER AREA ── */
+    .ml-signout{margin-top:14px;font-size:12px}
+    .ml-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin:6px 0 20px}
+    .ml-tile{display:block;border:1px solid #e3d9c2;border-radius:12px;background:#fff;padding:28px 24px;text-decoration:none;color:inherit;transition:box-shadow .25s,border-color .25s,transform .25s}
+    .ml-tile:hover{border-color:#c9b27c;box-shadow:0 14px 34px rgba(22,20,18,.09);transform:translateY(-2px)}
+    .ml-tile svg{width:30px;height:30px;stroke:#a8862f;fill:none;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;margin:0 0 16px}
+    .ml-tile h3{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#8f7236;margin:0 0 8px}
+    .ml-tile p{font-size:12.5px;color:#6f6a60;line-height:1.75;margin:0}
     .ml-heading{font-family:var(--font-display);font-size:13px;font-weight:400;letter-spacing:.18em;text-transform:uppercase;color:#5f5a52;margin:0 0 18px;padding-bottom:10px;border-bottom:1px solid #e3d9c2}
+    .ml-lede{font-size:13px;color:#6f6a60;line-height:1.8;margin:-6px 0 26px;max-width:620px}
+    .ml-view{display:none}
+    .ml-back{display:inline-block;margin:6px 0 22px;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:#8f7236;text-decoration:none}
+    .ml-back:hover{text-decoration:underline;text-underline-offset:4px}
+    .ml-back.ml-bottom{margin:34px 0 0}
     .ml-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:24px}
     .ml-empty{font-size:13px;color:#6f6a60;line-height:1.8;text-align:center;padding:30px 10px}
     .ml-empty a{color:#8f7236}
 
-    html{scroll-behavior:smooth}
-    .ml-section{margin:0 0 56px;scroll-margin-top:24px}
-    .ml-lede{font-size:13px;color:#6f6a60;line-height:1.8;margin:-6px 0 26px;max-width:620px}
+    /* ── ENQUIRIES ── */
+    .ml-enq{background:#fff;border:1px solid #e3d9c2;border-radius:12px;margin:0 0 18px;overflow:hidden}
+    .ml-enq-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 20px;background:#fbf7ee;border-bottom:1px solid #efe6cf}
+    .ml-enq-date{font-size:12px;letter-spacing:.08em;color:#6f6a60}
+    .ml-badges{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .ml-badge{font-size:10px;letter-spacing:.18em;text-transform:uppercase;padding:5px 12px;border-radius:999px;border:1px solid #d9cba6;color:#8f7236;background:#fff;text-decoration:none}
+    .ml-badge.is-done{background:linear-gradient(135deg,#d8bc72,#a8862f);color:#fff;border-color:transparent}
+    .ml-badge.is-cancel{color:#a05a50;border-color:#e3c2bc}
+    .ml-enq-body{padding:4px 20px}
+    .ml-row{display:flex;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid #f1ead8}
+    .ml-row:last-child{border-bottom:0}
+    .ml-row img{width:64px;height:64px;object-fit:cover;border-radius:8px;background:#f4efe3;flex:none}
+    .ml-row-info{flex:1;min-width:0}
+    .ml-row-name{font-size:13.5px;margin:0 0 3px;color:#161412}
+    .ml-row-meta{font-size:11.5px;color:#8a7f69;margin:0 0 2px;line-height:1.6}
+    .ml-row-price{font-size:12.5px;color:#161412;white-space:nowrap}
+    .ml-enq-foot{display:flex;justify-content:space-between;padding:14px 20px;border-top:1px solid #efe6cf;font-size:12.5px;color:#6f6a60}
+    .ml-enq-foot b{font-weight:600;color:#161412}
+
+    /* ── PROFILE ── */
+    .ml-prof{max-width:560px;background:#fff;border:1px solid #e3d9c2;border-radius:12px;padding:28px 28px 26px}
+    .ml-prof-name{font-family:var(--font-display);font-size:22px;font-weight:400;margin:0 0 4px;color:#161412}
+    .ml-prof-email{font-size:13px;color:#8a7f69;margin:0 0 18px}
+    .ml-pf{padding:12px 0;border-bottom:1px solid #f1ead8}
+    .ml-pf:last-of-type{border-bottom:0}
+    .ml-pf-l{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#8a7f69;margin:0 0 4px}
+    .ml-pf-v{font-size:14px;color:#161412;margin:0;line-height:1.6;white-space:pre-line}
+    .ml-pactions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+    .ml-edit{display:none;flex-direction:column;gap:16px}
+    .ml-edit.show{display:flex}
+    .ml-fld{display:flex;flex-direction:column;gap:7px}
+    .ml-fld label{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#8a7f69}
+    .ml-fld input,.ml-fld textarea,.ml-fld select{padding:12px 14px;border:1px solid #e3d9c2;border-radius:4px;background:#fff;font-size:14px;font-family:inherit;color:#161412;outline:none}
+    .ml-fld textarea{resize:vertical;min-height:64px}
+    .ml-fld input:focus,.ml-fld textarea:focus,.ml-fld select:focus{border-color:#a8862f}
+    .ml-fld-state{display:none}.ml-fld-state.show{display:flex}
+    .ml-msg-ok,.ml-msg-bad{display:none;font-size:12.5px;line-height:1.5;border-radius:4px;padding:10px 12px;margin-bottom:14px}
+    .ml-msg-ok{color:#7a5f1f;background:rgba(154,123,58,.08);border:1px solid rgba(154,123,58,.25)}
+    .ml-msg-bad{color:#9a3a3a;background:rgba(154,58,58,.08);border:1px solid rgba(154,58,58,.2)}
+    .ml-msg-ok.show,.ml-msg-bad.show{display:block}
+
+    /* ── MY VIE ORDER JOURNEY ── */
     /* ── MY VIE ORDER JOURNEY ── */
     .mj-list{display:grid;gap:22px}
     .mj-card{background:linear-gradient(180deg,#fffdf8,#fbf7ee);border:1px solid #e6dcc3;border-radius:16px;box-shadow:0 18px 50px rgba(22,20,18,.07);overflow:hidden;animation:mjIn .8s ease both}
@@ -78,6 +158,7 @@
     @keyframes mjPulse{0%,100%{box-shadow:0 0 0 0 rgba(184,146,42,.45)}50%{box-shadow:0 0 0 9px rgba(184,146,42,0)}}
     @media(prefers-reduced-motion:reduce){.mj-card,.mj-step.is-in_progress .mj-node{animation:none}.mj-bar i{transition:none}html{scroll-behavior:auto}}
     @media(max-width:640px){.mj-card summary{padding:22px 20px}.mj-body{padding:0 20px 28px}.mj-title{font-size:18px}.mj-thumbs img{width:46px;height:46px}.mj-step{padding-left:50px}}
+    @media(max-width:520px){.ml-row{flex-wrap:wrap}.ml-row-price{width:100%}}
   </style>
 </head>
 <body>
@@ -101,38 +182,50 @@
   </header>
 
   <main>
-    <section class="page-hero">
-      <p class="eyebrow">Member Lounge</p>
-      <h1 id="ml-hero-title">Your Private Lounge</h1>
-      <p id="ml-hero-sub">Designs created for you, and the status of every order.</p>
+    <div id="ml-loading">Opening the lounge&hellip;</div>
+
+    <!-- SIGNED OUT: full-page banner, sign in, "By invitation only" -->
+    <section id="ml-landing" aria-labelledby="ml-landing-title">
+      <div class="ml-hero-in">
+        <p class="ml-eyebrow">Member Lounge</p>
+        <h1 id="ml-landing-title">Your Private Lounge</h1>
+        <p class="ml-sub">A private space for our clients &mdash; your orders, enquiries and personal designs, all in one place.</p>
+        <form class="ml-form" id="ml-login" novalidate>
+          <div class="ml-err" id="ml-login-err" role="alert"></div>
+          <div><label for="ml-user">Username</label><input id="ml-user" type="email" autocomplete="username" placeholder="Your email address" required /></div>
+          <div><label for="ml-pass">Password</label><input id="ml-pass" type="password" autocomplete="current-password" placeholder="Your password" required /></div>
+          <button class="ml-enter" id="ml-enter" type="submit">Enter the Lounge</button>
+          <div class="ml-links">
+            <a href="register.html?redirect=member-lounge.html">Forgot password?</a>
+            <a href="register.html?redirect=member-lounge.html">Complete my invitation</a>
+          </div>
+        </form>
+        <p class="ml-invite">By invitation only</p>
+        <p class="ml-invite-note">Sign in with the email and password you set up when you accepted your invitation.</p>
+      </div>
     </section>
 
-    <div class="ml-page">
-      <div id="ml-loading">Opening your lounge&hellip;</div>
-
-      <div class="ml-box" id="ml-guest">
-        <h2>Members Only</h2>
-        <p>The Member Lounge is a private space for our invited clients &mdash; their personal designs, order tracking and history. If you have been invited, please sign in with the email address we invited.</p>
-        <a class="primary-btn" href="register.html?redirect=member-lounge.html">Sign In / Create Account</a>
-      </div>
-
-      <div class="ml-box" id="ml-nomember">
+    <!-- SIGNED IN, BUT THIS ACCOUNT IS NOT LINKED TO AN INVITATION -->
+    <div id="ml-nomember">
+      <div class="ml-box">
         <h2>By Invitation</h2>
-        <p>The Member Lounge is reserved for our invited clients, and this account is not linked to an invitation. If you have been invited, please sign in with the email address we invited. To learn more, or to request an invitation, get in touch and we will be happy to help.</p>
+        <p>The Member Lounge is reserved for our invited clients, and this account is not linked to an invitation. If you have been invited, please sign in with the email address we invited. To learn more, get in touch and we will be happy to help.</p>
         <a class="primary-btn" href="contact.html">Contact Us</a>
+        <p style="margin:18px 0 0"><button type="button" class="ml-linkbtn" data-signout>Sign in with a different account</button></p>
       </div>
+    </div>
 
-      <div id="ml-member">
-        <div class="ml-tiles" id="ml-tiles"></div>
-        <section class="ml-section" id="ml-journey" style="display:none">
-          <h2 class="ml-heading">My VIE Order Journey</h2>
-          <p class="ml-lede">Check your order status and follow its journey from creation to delivery.</p>
-          <div class="mj-list" id="ml-journey-list"></div>
-        </section>
-        <section id="ml-private" style="display:none">
-          <h2 class="ml-heading">Your Private Collection</h2>
-          <div class="ml-grid" id="ml-grid"></div>
-        </section>
+    <!-- SIGNED IN: tiles, and one section at a time -->
+    <div id="ml-app">
+      <section class="page-hero">
+        <p class="eyebrow">Member Lounge</p>
+        <h1 id="ml-hero-title">Welcome</h1>
+        <p id="ml-hero-sub"></p>
+        <p class="ml-signout"><button type="button" class="ml-linkbtn" data-signout>Sign out</button></p>
+      </section>
+      <div class="ml-page">
+        <div id="ml-home"><div class="ml-tiles" id="ml-tiles"></div></div>
+        <div id="ml-views"></div>
       </div>
     </div>
   </main>
@@ -151,10 +244,89 @@
 
   <script src="script.js"></script>
   <script>
-    /* Member Lounge page. Uses vjAuth(), sbGet(), productCardHtml(), PRODUCT_SELECT, SUPABASE_URL/KEY from script.js.
-       Access is decided by the database (RPC lounge_me), not by this page. */
-    /* ── My VIE Order Journey: builds the timeline for each of the client's orders ── */
-    const MJ_CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>';
+  /* Member Lounge. Uses vjAuth(), sbGet(), esc(), productCardHtml(), PRODUCT_SELECT, SUPABASE_URL/KEY from script.js.
+     Who may enter is decided by the database (RPC lounge_me), not by this page.
+     Sections are shown on the same page and addressed by the web address: #orders  #enquiries  #private  #profile */
+
+  const ML_COUNTRIES = [
+      "India","United States","United Arab Emirates","United Kingdom","Canada","Australia",
+      "Singapore","Saudi Arabia","Qatar","Kuwait","Bahrain","Oman","Germany","France","Italy",
+      "Spain","Netherlands","Switzerland","Ireland","Sweden","Norway","Denmark","Belgium",
+      "Austria","Portugal","Japan","China","Hong Kong","South Korea","Malaysia","Indonesia",
+      "Thailand","Philippines","Vietnam","Pakistan","Bangladesh","Sri Lanka","Nepal",
+      "New Zealand","South Africa","Nigeria","Kenya","Egypt","Turkey","Israel","Brazil",
+      "Mexico","Argentina","Russia","Other"
+    ];
+    const ML_CITIES = {
+      "India": ["Mumbai","Delhi","Bengaluru","Hyderabad","Ahmedabad","Chennai","Kolkata","Pune","Jaipur","Surat","Lucknow","Chandigarh","Kochi","Other"],
+      "United States": ["New York","Los Angeles","Chicago","Houston","San Francisco","Miami","Dallas","Seattle","Boston","Atlanta","San Jose","Washington DC","Other"],
+      "United Arab Emirates": ["Dubai","Abu Dhabi","Sharjah","Ajman","Ras Al Khaimah","Fujairah","Other"],
+      "United Kingdom": ["London","Manchester","Birmingham","Leeds","Glasgow","Edinburgh","Liverpool","Bristol","Other"],
+      "Canada": ["Toronto","Vancouver","Montreal","Calgary","Ottawa","Edmonton","Other"],
+      "Australia": ["Sydney","Melbourne","Brisbane","Perth","Adelaide","Canberra","Other"],
+      "Singapore": ["Singapore","Other"],
+      "Saudi Arabia": ["Riyadh","Jeddah","Dammam","Mecca","Medina","Other"],
+      "Qatar": ["Doha","Al Rayyan","Other"],
+      "Kuwait": ["Kuwait City","Hawalli","Other"],
+      "Bahrain": ["Manama","Riffa","Other"],
+      "Oman": ["Muscat","Salalah","Other"],
+      "Germany": ["Berlin","Munich","Frankfurt","Hamburg","Cologne","Stuttgart","Other"],
+      "France": ["Paris","Marseille","Lyon","Nice","Toulouse","Other"],
+      "Italy": ["Rome","Milan","Naples","Turin","Florence","Other"],
+      "Spain": ["Madrid","Barcelona","Valencia","Seville","Other"],
+      "Netherlands": ["Amsterdam","Rotterdam","The Hague","Utrecht","Other"],
+      "Switzerland": ["Zurich","Geneva","Basel","Bern","Other"],
+      "Ireland": ["Dublin","Cork","Galway","Other"],
+      "Sweden": ["Stockholm","Gothenburg","Malmo","Other"],
+      "Norway": ["Oslo","Bergen","Other"],
+      "Denmark": ["Copenhagen","Aarhus","Other"],
+      "Belgium": ["Brussels","Antwerp","Other"],
+      "Austria": ["Vienna","Salzburg","Other"],
+      "Portugal": ["Lisbon","Porto","Other"],
+      "Japan": ["Tokyo","Osaka","Yokohama","Nagoya","Other"],
+      "China": ["Shanghai","Beijing","Shenzhen","Guangzhou","Other"],
+      "Hong Kong": ["Hong Kong","Kowloon","Other"],
+      "South Korea": ["Seoul","Busan","Incheon","Other"],
+      "Malaysia": ["Kuala Lumpur","Penang","Johor Bahru","Other"],
+      "Indonesia": ["Jakarta","Surabaya","Bali (Denpasar)","Other"],
+      "Thailand": ["Bangkok","Phuket","Chiang Mai","Other"],
+      "Philippines": ["Manila","Cebu City","Davao City","Other"],
+      "Vietnam": ["Ho Chi Minh City","Hanoi","Da Nang","Other"],
+      "Pakistan": ["Karachi","Lahore","Islamabad","Other"],
+      "Bangladesh": ["Dhaka","Chittagong","Other"],
+      "Sri Lanka": ["Colombo","Kandy","Other"],
+      "Nepal": ["Kathmandu","Pokhara","Other"],
+      "New Zealand": ["Auckland","Wellington","Christchurch","Other"],
+      "South Africa": ["Johannesburg","Cape Town","Durban","Pretoria","Other"],
+      "Nigeria": ["Lagos","Abuja","Other"],
+      "Kenya": ["Nairobi","Mombasa","Other"],
+      "Egypt": ["Cairo","Alexandria","Other"],
+      "Turkey": ["Istanbul","Ankara","Izmir","Other"],
+      "Israel": ["Tel Aviv","Jerusalem","Haifa","Other"],
+      "Brazil": ["Sao Paulo","Rio de Janeiro","Brasilia","Other"],
+      "Mexico": ["Mexico City","Guadalajara","Monterrey","Other"],
+      "Argentina": ["Buenos Aires","Cordoba","Other"],
+      "Russia": ["Moscow","Saint Petersburg","Other"],
+    };
+    const ML_STATES_INDIA = [
+      "Andaman and Nicobar Islands","Andhra Pradesh","Arunachal Pradesh","Assam","Bihar",
+      "Chandigarh","Chhattisgarh","Dadra and Nagar Haveli and Daman and Diu","Delhi","Goa",
+      "Gujarat","Haryana","Himachal Pradesh","Jammu and Kashmir","Jharkhand","Karnataka",
+      "Kerala","Ladakh","Lakshadweep","Madhya Pradesh","Maharashtra","Manipur","Meghalaya",
+      "Mizoram","Nagaland","Odisha","Puducherry","Punjab","Rajasthan","Sikkim","Tamil Nadu",
+      "Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal"
+    ];
+    const ML_STATES_US = [
+      "Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware",
+      "District of Columbia","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa",
+      "Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan","Minnesota",
+      "Mississippi","Missouri","Montana","Nebraska","Nevada","New Hampshire","New Jersey",
+      "New Mexico","New York","North Carolina","North Dakota","Ohio","Oklahoma","Oregon",
+      "Pennsylvania","Rhode Island","South Carolina","South Dakota","Tennessee","Texas","Utah",
+      "Vermont","Virginia","Washington","West Virginia","Wisconsin","Wyoming"
+    ];
+
+  const MJ_CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>';
     const mjDate = (d) => (d ? new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "");
     const mjImg = (u) => (/^(https?:)?\/\//.test(u || "") || String(u || "").startsWith("/") ? u : "");
     const MJ_STATUS = { in_progress: "In the making", completed: "Completed", cancelled: "Cancelled" };
@@ -201,63 +373,254 @@
       }).join("");
     }
 
-    (async function () {
-      const show = (id) => ["ml-loading", "ml-guest", "ml-nomember", "ml-member"].forEach((x) => {
-        document.getElementById(x).style.display = x === id ? "block" : "none";
-      });
-      const auth = vjAuth();
-      if (!auth) { show("ml-guest"); return; }
 
-      let me = null;
+  (function () {
+    const $ = (id) => document.getElementById(id);
+    const PANES = ["ml-loading", "ml-landing", "ml-nomember", "ml-app"];
+    const show = (id) => PANES.forEach((x) => { $(x).style.display = x === id ? (x === "ml-landing" ? "flex" : "block") : "none"; });
+    const setHead = () => { const h = document.querySelector(".site-header"); document.documentElement.style.setProperty("--ml-head", (h ? h.offsetHeight : 150) + "px"); };
+    setHead(); window.addEventListener("resize", setHead); window.addEventListener("load", setHead);
+
+    /* ── session (same "vj_auth" storage the rest of the site uses) ── */
+    const storeSession = (s) => localStorage.setItem("vj_auth", JSON.stringify(s));
+    const rawSession = () => { try { return JSON.parse(localStorage.getItem("vj_auth") || "null"); } catch (e) { return null; } };
+    async function currentAuth() {
+      const a = vjAuth(); if (a) return a;
+      const r = rawSession();
+      if (r && r.refresh_token) {
+        try {
+          const res = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", {
+            method: "POST", headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: r.refresh_token }) });
+          const d = await res.json();
+          if (res.ok && d.access_token) { storeSession({ access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at, user: d.user }); return vjAuth(); }
+        } catch (e) {}
+      }
+      if (r) localStorage.removeItem("vj_auth");
+      return null;
+    }
+    function signOut() { localStorage.removeItem("vj_auth"); location.href = "member-lounge.html"; }
+    document.querySelectorAll("[data-signout]").forEach((b) => b.addEventListener("click", signOut));
+
+    /* ── sign in ── */
+    const errBox = $("ml-login-err");
+    const showErr = (m) => { errBox.textContent = m; errBox.classList.add("show"); };
+    function friendly(raw) {
+      const t = String(raw || "").toLowerCase();
+      if (t.includes("invalid login")) return "That email or password is not correct. If you have just been invited, please choose \u201cComplete my invitation\u201d first.";
+      if (t.includes("not confirmed")) return "Please confirm your email address using the link we sent you, then sign in.";
+      if (t.includes("rate") || t.includes("too many")) return "Too many attempts. Please wait a moment and try again.";
+      return raw || "We could not sign you in. Please try again.";
+    }
+    $("ml-login").addEventListener("submit", async (e) => {
+      e.preventDefault(); errBox.classList.remove("show");
+      const email = $("ml-user").value.trim(), password = $("ml-pass").value;
+      if (!email || !password) { showErr("Please enter your username and password."); return; }
+      const btn = $("ml-enter"); btn.disabled = true; btn.textContent = "Entering\u2026";
+      try {
+        const res = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
+          method: "POST", headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.error_description || d.msg || d.error || "Sign in failed");
+        storeSession({ access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at, user: d.user });
+        $("ml-pass").value = ""; show("ml-loading"); await boot();
+      } catch (err) { showErr(friendly(err.message)); show("ml-landing"); }
+      finally { btn.disabled = false; btn.textContent = "Enter the Lounge"; }
+    });
+
+    /* ── the four sections ── */
+    const ICON = {
+      orders: '<svg viewBox="0 0 32 32"><circle cx="6" cy="16" r="3"/><circle cx="16" cy="16" r="3"/><circle cx="26" cy="16" r="3"/><path d="M9 16h4M19 16h4"/></svg>',
+      enquiries: '<svg viewBox="0 0 32 32"><rect x="4" y="7" width="24" height="18" rx="2"/><path d="M4 9l12 9 12-9"/></svg>',
+      private: '<svg viewBox="0 0 32 32"><path d="M9 6h14l5 7-12 14L4 13z"/><path d="M4 13h24M12 6l-3 7 7 14 7-14-3-7"/></svg>',
+      profile: '<svg viewBox="0 0 32 32"><circle cx="16" cy="11" r="5"/><path d="M5 27c1.5-6 6-9 11-9s9.5 3 11 9"/></svg>',
+    };
+    const SECTIONS = {
+      orders:    { title: "My VIE Order Journey", lede: "Check your order status and follow its journey from creation to delivery.", tile: "Follow each of your orders, stage by stage, from design to delivery.", gate: "orders" },
+      enquiries: { title: "My Enquiries", lede: "Everything you have asked us about, and where each enquiry stands.", tile: "See what you have asked us about and how each enquiry is progressing.", gate: "enquiries" },
+      private:   { title: "My Priv\u00e9 Collection", lede: "Designs created exclusively for you.", tile: "Designs created especially and only for you.", gate: "private" },
+      profile:   { title: "My Profile", lede: "Your details, as we hold them.", tile: "Your name, contact details and address.", gate: null },
+    };
+    let allowed = [], loaded = {}, me = null, routerOn = false;
+
+    function route() {
+      const k = (location.hash || "").replace("#", "");
+      const key = allowed.includes(k) ? k : "";
+      $("ml-home").style.display = key ? "none" : "block";
+      allowed.forEach((a) => { $("view-" + a).style.display = a === key ? "block" : "none"; });
+      window.scrollTo({ top: 0, behavior: "auto" });
+      if (key && !loaded[key]) { loaded[key] = true; LOAD[key](); }
+    }
+
+    async function boot() {
+      const auth = await currentAuth();
+      if (!auth) { show("ml-landing"); return; }
+      me = null;
       try {
         const r = await fetch(SUPABASE_URL + "/rest/v1/rpc/lounge_me", {
-          method: "POST",
-          headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + auth.access_token, "Content-Type": "application/json" },
-          body: "{}",
-        });
+          method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + auth.access_token, "Content-Type": "application/json" }, body: "{}" });
+        if (r.status === 401) { localStorage.removeItem("vj_auth"); show("ml-landing"); return; }
         if (r.ok) { const rows = await r.json(); me = rows[0] || null; }
       } catch (e) { console.warn("lounge_me:", e.message); }
       if (!me) { show("ml-nomember"); return; }
 
       const meta = (auth.user && auth.user.user_metadata) || {};
       const name = (me.full_name || meta.full_name || meta.name || "").trim();
-      document.getElementById("ml-hero-title").textContent = name ? "Welcome, " + name.split(/\s+/)[0] : "Welcome";
-      document.getElementById("ml-hero-sub").textContent = "Member ID " + me.member_code;
+      $("ml-hero-title").textContent = name ? "Welcome, " + name.split(/\s+/)[0] : "Welcome";
+      $("ml-hero-sub").textContent = "Member ID " + me.member_code;
 
       const secs = me.sections || [];
-      const tiles = [];
-      if (secs.includes("orders")) tiles.push(["#ml-journey", "My VIE Order Journey", "Check your order status and follow its journey from creation to delivery."]);
-      if (secs.includes("enquiries")) tiles.push(["account.html", "Your Enquiries", "See the status of everything you have asked us about."]);
-      tiles.push(["contact.html", "Request a New Design", "Tell us about your next bespoke piece."]);
-      document.getElementById("ml-tiles").innerHTML = tiles.map((t) =>
-        `<a class="ml-tile" href="${t[0]}"><h3>${esc(t[1])}</h3><p>${esc(t[2])}</p></a>`).join("");
-      show("ml-member");
+      allowed = Object.keys(SECTIONS).filter((k) => !SECTIONS[k].gate || secs.includes(SECTIONS[k].gate));
+      $("ml-tiles").innerHTML = allowed.map((k) => `<a class="ml-tile" href="#${k}">${ICON[k]}<h3>${esc(SECTIONS[k].title)}</h3><p>${esc(SECTIONS[k].tile)}</p></a>`).join("");
+      $("ml-views").innerHTML = allowed.map((k) => `
+        <section class="ml-view" id="view-${k}">
+          <a class="ml-back" href="#">&larr; Back to Member Lounge</a>
+          <h2 class="ml-heading">${esc(SECTIONS[k].title)}</h2>
+          <p class="ml-lede">${esc(SECTIONS[k].lede)}</p>
+          <div id="body-${k}"></div>
+          <a class="ml-back ml-bottom" href="#">&larr; Back to Member Lounge</a>
+        </section>`).join("");
+      loaded = {};
+      show("ml-app");
+      if (!routerOn) { routerOn = true; window.addEventListener("hashchange", route); }
+      route();
+    }
 
-      if (secs.includes("orders")) {
-        document.getElementById("ml-journey").style.display = "block";
-        const list = document.getElementById("ml-journey-list");
-        try {
-          const rows = await sbGet("lounge_orders?select=*,steps:lounge_order_steps(*)&order=created_at.desc", true);
-          list.innerHTML = journeyHtml(rows);
-        } catch (e) {
-          list.innerHTML = `<div class="mj-empty"><h3>Your journey is being prepared</h3><p>We could not load your orders just now. Please refresh in a moment.</p></div>`;
-        }
-      }
+    const LOAD = {
+      /* My VIE Order Journey */
+      async orders() {
+        const list = $("body-orders"); list.className = "mj-list";
+        try { list.innerHTML = journeyHtml(await sbGet("lounge_orders?select=*,steps:lounge_order_steps(*)&order=created_at.desc", true)); }
+        catch (e) { list.innerHTML = `<div class="mj-empty"><h3>Your journey is being prepared</h3><p>We could not load your orders just now. Please refresh in a moment.</p></div>`; }
+      },
 
-      if (secs.includes("private")) {
-        document.getElementById("ml-private").style.display = "block";
-        const grid = document.getElementById("ml-grid");
+      /* My Enquiries */
+      async enquiries() {
+        const box = $("body-enquiries"); box.innerHTML = `<p class="ml-empty">Loading your enquiries&hellip;</p>`;
+        const auth = vjAuth(); if (!auth) { signOut(); return; }
+        const fmtD = (iso) => { try { return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return ""; } };
+        const money = (n) => Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const row = (it) => {
+          const qty = Math.max(1, parseInt(it.qty, 10) || 1), o = it.options || {};
+          const bits = [o.metalQuality, o.metalColor, o.stoneType, o.diamond, (o.size || it.size) ? "Size: " + (o.size || it.size) : null].filter(Boolean).map(esc).join(" &middot; ");
+          const img = it.image ? `<img src="${esc(it.image)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'" />` : `<img alt="" style="visibility:hidden" />`;
+          return `<div class="ml-row">${img}<div class="ml-row-info"><p class="ml-row-name">${esc(it.name || "Untitled")}</p>
+            ${it.sku ? `<p class="ml-row-meta">${esc(it.sku)}</p>` : ""}${bits ? `<p class="ml-row-meta">${bits}</p>` : ""}
+            ${it.notes ? `<p class="ml-row-meta">Special requirements: ${esc(it.notes)}</p>` : ""}<p class="ml-row-meta">Qty: ${qty}</p></div>
+            <div class="ml-row-price">${it.priceValue != null ? esc((it.priceSymbol || "") + " " + money(it.priceValue * qty)) : "Price on request"}</div></div>`;
+        };
         try {
-          const rows = await sbGet(
-            `products?select=${PRODUCT_SELECT}&private_client_id=eq.${encodeURIComponent(me.id)}&is_active=eq.true&order=sort_order.asc,name.asc`, true);
-          grid.innerHTML = rows.length
-            ? rows.map(productCardHtml).join("")
+          const res = await fetch(SUPABASE_URL + "/rest/v1/enquiries?select=*&user_id=eq." + encodeURIComponent(auth.user.id) + "&order=created_at.desc",
+            { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + auth.access_token } });
+          if (!res.ok) throw new Error("load");
+          const rows = await res.json();
+          let ordersByEnq = {};
+          if ((me.sections || []).includes("orders")) {
+            try { (await sbGet("lounge_orders?select=enquiry_id,order_no", true)).forEach((o) => { if (o.enquiry_id != null) ordersByEnq[String(o.enquiry_id)] = o.order_no; }); } catch (e) {}
+          }
+          box.innerHTML = rows.length ? rows.map((q) => {
+            const items = Array.isArray(q.items) ? q.items : [], st = String(q.status || "New"), ord = ordersByEnq[String(q.id)];
+            const cls = /cancel/i.test(st) ? "is-cancel" : /complete/i.test(st) ? "is-done" : "";
+            return `<div class="ml-enq"><div class="ml-enq-head"><span class="ml-enq-date">${esc(fmtD(q.created_at))}</span>
+              <span class="ml-badges">${ord ? `<a class="ml-badge is-done" href="#orders">Confirmed &middot; Order ${esc(ord)}</a>` : ""}<span class="ml-badge ${cls}">${esc(st)}</span></span></div>
+              <div class="ml-enq-body">${items.map(row).join("")}</div>
+              <div class="ml-enq-foot"><span>Total</span><b>${q.total_amount != null ? esc((q.currency || "") + " " + money(q.total_amount)) : "Price on request"}</b></div></div>`;
+          }).join("") : `<p class="ml-empty">You have not sent us any enquiries yet.<br /><a href="collections.html">Browse the Collections &rarr;</a></p>`;
+        } catch (e) { box.innerHTML = `<p class="ml-empty">We could not load your enquiries just now. Please refresh in a moment.</p>`; }
+      },
+
+      /* My Priv\u00e9 Collection */
+      async private() {
+        const grid = $("body-private"); grid.className = "ml-grid";
+        try {
+          const rows = await sbGet(`products?select=${PRODUCT_SELECT}&private_client_id=eq.${encodeURIComponent(me.id)}&is_active=eq.true&order=sort_order.asc,name.asc`, true);
+          grid.innerHTML = rows.length ? rows.map(productCardHtml).join("")
             : `<p class="ml-empty" style="grid-column:1/-1">Designs created especially for you will appear here. <a href="contact.html">Contact us</a> to begin a new piece.</p>`;
-        } catch (e) {
-          grid.innerHTML = `<p class="ml-empty" style="grid-column:1/-1">We could not load your collection just now. Please refresh in a moment.</p>`;
-        }
+        } catch (e) { grid.innerHTML = `<p class="ml-empty" style="grid-column:1/-1">We could not load your collection just now. Please refresh in a moment.</p>`; }
+      },
+
+      /* My Profile */
+      profile() { renderProfile(); },
+    };
+
+    /* ── profile (same fields the account page uses: saved on the login itself) ── */
+    function renderProfile(saved) {
+      const auth = vjAuth(); if (!auth) { signOut(); return; }
+      const u = auth.user || {}, m = u.user_metadata || {};
+      const loc = [m.city, m.state, m.country].filter(Boolean).join(", ");
+      $("body-profile").innerHTML = `
+        <div class="ml-prof">
+          <div class="ml-msg-ok${saved ? " show" : ""}" id="ml-p-ok">Your profile has been updated.</div>
+          <div id="ml-p-view">
+            <p class="ml-prof-name">${esc(m.full_name || me.full_name || "Vie Jewels Client")}</p>
+            <p class="ml-prof-email">${esc(u.email || "")}</p>
+            <div class="ml-pf"><p class="ml-pf-l">Member ID</p><p class="ml-pf-v">${esc(me.member_code)}</p></div>
+            <div class="ml-pf"><p class="ml-pf-l">Phone</p><p class="ml-pf-v">${esc(m.phone || "\u2014")}</p></div>
+            <div class="ml-pf"><p class="ml-pf-l">Address</p><p class="ml-pf-v">${esc(m.address || "\u2014")}</p></div>
+            <div class="ml-pf"><p class="ml-pf-l">Location</p><p class="ml-pf-v">${esc(loc || "\u2014")}</p></div>
+            <div class="ml-pactions"><button type="button" class="primary-btn" id="ml-p-edit">Edit Profile</button></div>
+          </div>
+          <form class="ml-edit" id="ml-p-form" novalidate>
+            <div class="ml-msg-bad" id="ml-p-err"></div>
+            <div class="ml-fld"><label for="ml-e-name">Full name</label><input id="ml-e-name" type="text" required /></div>
+            <div class="ml-fld"><label for="ml-e-phone">Phone / WhatsApp</label><input id="ml-e-phone" type="tel" required /></div>
+            <div class="ml-fld"><label for="ml-e-address">Address</label><textarea id="ml-e-address" required></textarea></div>
+            <div class="ml-fld"><label for="ml-e-country">Country</label><select id="ml-e-country" required></select></div>
+            <div class="ml-fld"><label for="ml-e-city">City</label><select id="ml-e-city" required disabled></select><input id="ml-e-city-other" type="text" placeholder="Enter your city" style="display:none" /></div>
+            <div class="ml-fld ml-fld-state" id="ml-e-state-wrap"><label for="ml-e-state">State</label><select id="ml-e-state"></select></div>
+            <div class="ml-pactions"><button type="submit" class="primary-btn" id="ml-p-save">Save Changes</button><button type="button" class="secondary-btn" id="ml-p-cancel">Cancel</button></div>
+          </form>
+        </div>`;
+      const country = $("ml-e-country");
+      country.innerHTML = '<option value="" disabled>Select country\u2026</option>' + ML_COUNTRIES.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+      country.addEventListener("change", () => updateLocation());
+      $("ml-p-edit").addEventListener("click", () => {
+        $("ml-p-ok").classList.remove("show"); $("ml-p-err").classList.remove("show");
+        $("ml-e-name").value = m.full_name || ""; $("ml-e-phone").value = m.phone || ""; $("ml-e-address").value = m.address || "";
+        country.value = m.country || ""; updateLocation(m.city || "", m.state || "");
+        $("ml-p-view").style.display = "none"; $("ml-p-form").classList.add("show");
+      });
+      $("ml-p-cancel").addEventListener("click", () => { $("ml-p-form").classList.remove("show"); $("ml-p-view").style.display = "block"; });
+      $("ml-p-form").addEventListener("submit", saveProfile);
+    }
+    function updateLocation(preCity, preState) {
+      const c = $("ml-e-country").value, citySel = $("ml-e-city"), cityOther = $("ml-e-city-other"), stWrap = $("ml-e-state-wrap"), stSel = $("ml-e-state");
+      const cities = ML_CITIES[c];
+      if (cities) {
+        citySel.innerHTML = '<option value="" disabled selected>Select city\u2026</option>' + cities.map((x) => `<option value="${esc(x)}">${esc(x)}</option>`).join("");
+        citySel.disabled = false; citySel.required = true; citySel.style.display = ""; cityOther.style.display = "none"; cityOther.value = "";
+        if (preCity && cities.includes(preCity)) citySel.value = preCity; else if (preCity) citySel.value = "Other";
+      } else if (c) {
+        citySel.style.display = "none"; citySel.required = false; citySel.disabled = true; cityOther.style.display = ""; if (preCity) cityOther.value = preCity;
+      } else {
+        citySel.innerHTML = '<option value="" disabled selected>Select country first\u2026</option>'; citySel.disabled = true; citySel.style.display = ""; cityOther.style.display = "none";
       }
-    })();
+      if (c === "India" || c === "United States") {
+        const list = c === "India" ? ML_STATES_INDIA : ML_STATES_US;
+        stSel.innerHTML = '<option value="" disabled selected>Select state\u2026</option>' + list.map((x) => `<option value="${esc(x)}">${esc(x)}</option>`).join("");
+        stWrap.classList.add("show"); if (preState && list.includes(preState)) stSel.value = preState;
+      } else { stWrap.classList.remove("show"); stSel.value = ""; }
+    }
+    async function saveProfile(e) {
+      e.preventDefault();
+      const err = $("ml-p-err"); err.classList.remove("show");
+      const auth = vjAuth(); if (!auth) { err.textContent = "Your session has expired. Please sign in again."; err.classList.add("show"); return; }
+      const citySel = $("ml-e-city"), state = $("ml-e-state-wrap").classList.contains("show") ? $("ml-e-state").value : "";
+      const data = { full_name: $("ml-e-name").value.trim(), phone: $("ml-e-phone").value.trim(), address: $("ml-e-address").value.trim(),
+        country: $("ml-e-country").value, city: citySel.style.display === "none" ? $("ml-e-city-other").value.trim() : citySel.value, state: state || null };
+      if (!data.full_name || !data.phone || !data.address || !data.country || !data.city) { err.textContent = "Please complete every field."; err.classList.add("show"); return; }
+      const btn = $("ml-p-save"); btn.disabled = true; btn.textContent = "Saving\u2026";
+      try {
+        const res = await fetch(SUPABASE_URL + "/auth/v1/user", { method: "PUT",
+          headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + auth.access_token, "Content-Type": "application/json" }, body: JSON.stringify({ data }) });
+        const u = await res.json();
+        if (!res.ok) throw new Error(u.error_description || u.msg || u.error || "Could not update your profile.");
+        storeSession({ ...auth, user: u });
+        renderProfile(true);
+      } catch (x) { err.textContent = x.message || "Something went wrong. Please try again."; err.classList.add("show"); btn.disabled = false; btn.textContent = "Save Changes"; }
+    }
+
+    boot();
+  })();
   </script>
 </body>
 </html>
