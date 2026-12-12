@@ -192,7 +192,7 @@
     try {
       const [o, c] = await Promise.all([
         sb("lounge_orders?select=*,steps:lounge_order_steps(*)&order=created_at.desc"),
-        sb("lounge_clients?select=id,member_code,full_name,email,status&order=member_code.asc"),
+        sb("lounge_clients?select=id,member_code,full_name,email,status,invite_sent_at&order=member_code.asc"),
       ]);
       orders = o || []; clients = c || [];
       if (typeof allEnquiries !== "undefined" && !allEnquiries.length && typeof loadEnquiries === "function") await loadEnquiries();
@@ -233,7 +233,7 @@
         <td>${esc(r.full_name || "—")}<div class="oj-note">${esc(r.email || "")}</div></td>
         <td style="max-width:260px"><div class="oj-note">${esc(piecesText(r.items))}</div></td>
         <td class="oj-note">${esc(fmtD(r.created_at))}</td>
-        <td>${m ? `<span class="oj-pill s-completed">✓ ${esc(m.member_code)} · ${esc(m.full_name || m.email)}</span>` : `<span class="oj-pill">No client with this email</span>`}</td>
+        <td>${m ? `<span class="oj-pill s-completed">✓ ${esc(m.member_code)} · ${esc(m.full_name || m.email)}</span>` : `<span class="oj-pill">New client — invite sent automatically</span>`}</td>
         <td><button class="btn btn-primary btn-sm" data-confirm="${esc(r.id)}">Confirm as Order</button></td></tr>`;
     }).join("") : `<tr><td colspan="6" class="state-msg">All enquiries are already confirmed or archived.</td></tr>`;
   }
@@ -244,6 +244,18 @@
   });
 
   // ── Confirm an enquiry as an order ──
+  const validEmail = (e) => /^\S+@\S+\.\S+$/.test(String(e || "").trim());
+  // Same edge function the Member Lounge tab's "Send Invite Email" button uses
+  async function sendInvite(clientId) {
+    const res = await fetch(SUPABASE_URL + "/functions/v1/invite-client", {
+      method: "POST",
+      headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + (await adminToken()), "Content-Type": "application/json" },
+      body: JSON.stringify({ client_id: clientId }),
+    });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(out.error || "Error " + res.status);
+    return out.email;
+  }
   let cfEnquiry = null;
   async function openConfirm2(id) {
     cfEnquiry = allEnquiries.find((x) => String(x.id) === String(id)); if (!cfEnquiry) return;
@@ -253,8 +265,11 @@
       <div class="oj-grid">
         <div class="full"><label>Enquiry #${esc(cfEnquiry.id)}</label><div class="oj-note"><b>${esc(cfEnquiry.full_name || "—")}</b> · ${esc(cfEnquiry.email || "—")} · ${esc(cfEnquiry.phone || "")}<br>${esc(piecesText(cfEnquiry.items))}</div></div>
         <div class="full"><label>Member Lounge client who owns this order</label>
-          <select id="oj-cf-client"><option value="">— Choose a client —</option>${usable.map((c) => `<option value="${c.id}" ${m && m.id === c.id ? "selected" : ""}>${esc(c.member_code)} · ${esc(c.full_name || c.email)} (${esc(c.email)})</option>`).join("")}</select>
-          ${m ? "" : `<div class="oj-warn">No client has the email <b>${esc(cfEnquiry.email || "")}</b>. Choose the right client above, or add this person first under <b>Member Lounge → Add Client</b>. Only that client will be able to see this order.</div>`}</div>
+          <select id="oj-cf-client">${!m && validEmail(cfEnquiry.email) ? `<option value="__new__" selected>＋ New client from this enquiry — ${esc(String(cfEnquiry.email).trim())}</option>` : ""}<option value="">— Choose a client —</option>${usable.map((c) => `<option value="${c.id}" ${m && m.id === c.id ? "selected" : ""}>${esc(c.member_code)} · ${esc(c.full_name || c.email)} (${esc(c.email)})</option>`).join("")}</select>
+          ${!m && validEmail(cfEnquiry.email) ? `<div class="oj-note" style="margin-top:6px">No Member Lounge client has this email, so one is <b>created automatically</b> and the <b>Member Lounge invite is emailed</b> as soon as you confirm. The client will only ever see their own orders.</div>`
+            : !m ? `<div class="oj-warn">This enquiry has no valid email address. Choose the right client above, or add this person first under <b>Member Lounge → Add Client</b>.</div>`
+            : (m.status === "invited" && !m.invite_sent_at) ? `<div class="oj-note" style="margin-top:6px">This client has not been invited yet — the <b>Member Lounge invite is emailed automatically</b> when you confirm.</div>`
+            : `<div class="oj-note" style="margin-top:6px">Existing Member Lounge client — no new invite is needed.</div>`}</div>
         <div class="full"><label>Order title (shown to the client)</label><input id="oj-cf-title" value="${esc(typeof formatEnquiryItems === "function" ? formatEnquiryItems(cfEnquiry.items) : piecesText(cfEnquiry.items))}" /></div>
         <div><label>Expected delivery</label><input type="date" id="oj-cf-date" /></div>
         <div></div>
@@ -266,19 +281,40 @@
     confirmModal.classList.add("open");
   }
   $("oj-cf-save").addEventListener("click", async () => {
-    const client_id = $("oj-cf-client").value; if (!client_id) { toast("Choose the client who owns this order.", "error"); return; }
+    let client_id = $("oj-cf-client").value; if (!client_id) { toast("Choose the client who owns this order.", "error"); return; }
     const chosen = steps.filter((s) => $("oj-cf-body").querySelector(`input[type=checkbox][value="${s.id}"]`)?.checked);
     if (!chosen.length) { toast("Tick at least one process.", "error"); return; }
     const b = $("oj-cf-save"); b.disabled = true; b.textContent = "Confirming…";
-    let order = null;
+    let order = null, inviteId = null;
     try {
+      if (client_id === "__new__") {
+        // Any client who enquires can become a Member Lounge client: create them from the enquiry, with every section on
+        const email = String(cfEnquiry.email || "").trim().toLowerCase();
+        try {
+          const made = await sb("lounge_clients", "POST", { email, full_name: (cfEnquiry.full_name || "").trim() || email.split("@")[0],
+            phone: (cfEnquiry.phone || "").trim() || null, status: "invited", sections: ["private", "orders", "enquiries"] });
+          client_id = made[0].id; inviteId = client_id;
+        } catch (e) {
+          if (!/23505|duplicate/i.test(e.message)) throw e;
+          const ex = await sb("lounge_clients?select=id,status,invite_sent_at&email=eq." + encodeURIComponent(email));
+          if (!ex[0]) throw e;
+          client_id = ex[0].id; if (ex[0].status === "invited" && !ex[0].invite_sent_at) inviteId = client_id;
+        }
+      } else {
+        const c = clientOf(client_id); if (c && c.status === "invited" && !c.invite_sent_at) inviteId = client_id;
+      }
       const res = await sb("lounge_orders", "POST", {
         client_id, enquiry_id: cfEnquiry.id, title: $("oj-cf-title").value.trim() || null, items: snapshotItems(cfEnquiry.items),
         client_note: $("oj-cf-note").value.trim() || null, expected_delivery: $("oj-cf-date").value || null,
       });
       order = res[0];
       await sb("lounge_order_steps", "POST", chosen.map((s, i) => ({ order_id: order.id, step_name: s.name, step_description: s.description, sort_order: i + 1 })));
-      toast("Order " + order.order_no + " confirmed."); confirmModal.classList.remove("open");
+      let inviteNote = "";
+      if (inviteId) {
+        try { inviteNote = " Member Lounge invite emailed to " + (await sendInvite(inviteId)) + "."; }
+        catch (x) { toast("Order confirmed, but the invite could not be emailed (" + x.message + "). Send it from Member Lounge → Invite.", "error"); }
+      }
+      toast("Order " + order.order_no + " confirmed." + inviteNote); confirmModal.classList.remove("open");
       await load(); setView("orders"); openManage(order.id);
     } catch (e) {
       if (order) { try { await sb("lounge_orders?id=eq." + order.id, "DELETE"); } catch (x) {} }
