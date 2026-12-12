@@ -22,6 +22,62 @@
     .ml-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:24px}
     .ml-empty{font-size:13px;color:#6f6a60;line-height:1.8;text-align:center;padding:30px 10px}
     .ml-empty a{color:#8f7236}
+
+    html{scroll-behavior:smooth}
+    .ml-section{margin:0 0 56px;scroll-margin-top:24px}
+    .ml-lede{font-size:13px;color:#6f6a60;line-height:1.8;margin:-6px 0 26px;max-width:620px}
+    /* ── MY VIE ORDER JOURNEY ── */
+    .mj-list{display:grid;gap:22px}
+    .mj-card{background:linear-gradient(180deg,#fffdf8,#fbf7ee);border:1px solid #e6dcc3;border-radius:16px;box-shadow:0 18px 50px rgba(22,20,18,.07);overflow:hidden;animation:mjIn .8s ease both}
+    .mj-card:nth-child(2){animation-delay:.12s}.mj-card:nth-child(3){animation-delay:.24s}
+    .mj-card summary{list-style:none;cursor:pointer;padding:28px 32px;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    .mj-card summary::-webkit-details-marker{display:none}
+    .mj-eyebrow{font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:#8f7236}
+    .mj-title{font-family:var(--font-display);font-size:22px;font-weight:400;letter-spacing:.02em;color:#161412;margin:8px 0 6px;line-height:1.3}
+    .mj-meta{font-size:12px;color:#8a7f69;letter-spacing:.02em}
+    .mj-right{display:flex;align-items:center;gap:18px}
+    .mj-thumbs{display:flex;padding-left:14px}
+    .mj-thumbs img{width:56px;height:56px;object-fit:cover;border-radius:50%;border:3px solid #fffdf8;box-shadow:0 0 0 1px #e3d9c2;margin-left:-14px;background:#fff}
+    .mj-pill{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;padding:8px 16px;border-radius:999px;border:1px solid #d9cba6;color:#8f7236;background:#fff;white-space:nowrap}
+    .mj-pill.is-completed{background:linear-gradient(135deg,#d8bc72,#a8862f);color:#fff;border-color:transparent}
+    .mj-pill.is-cancelled{color:#a05a50;border-color:#e3c2bc}
+    .mj-chev{width:9px;height:9px;border-right:1px solid #8f7236;border-bottom:1px solid #8f7236;transform:rotate(45deg);transition:transform .3s;margin-left:4px}
+    .mj-card[open] .mj-chev{transform:rotate(-135deg)}
+    .mj-body{padding:0 34px 38px;border-top:1px solid #efe6cf}
+    .mj-progress{display:flex;align-items:center;gap:16px;margin:26px 0 6px}
+    .mj-bar{flex:1;height:3px;background:#eee5cf;border-radius:3px;overflow:hidden}
+    .mj-bar i{display:block;height:100%;background:linear-gradient(90deg,#d8bc72,#a8862f);border-radius:3px;transition:width 1.2s ease}
+    .mj-count{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a7f69;white-space:nowrap}
+    .mj-msg{margin:22px 0 4px;padding:18px 22px;border-left:2px solid #c9b27c;background:#fbf6e8;font-family:var(--font-display);font-style:italic;font-size:15px;line-height:1.7;color:#5f5a52;border-radius:0 10px 10px 0}
+    .mj-steps{list-style:none;margin:28px 0 0;padding:0}
+    .mj-step{position:relative;padding:0 0 30px 58px;min-height:30px}
+    .mj-step:last-child{padding-bottom:0}
+    .mj-step::before{content:"";position:absolute;left:13px;top:30px;bottom:2px;width:1px;background:#e6dcc3}
+    .mj-step:last-child::before{display:none}
+    .mj-step.is-completed::before{background:linear-gradient(180deg,#c9b27c,#d8bc72)}
+    .mj-node{position:absolute;left:0;top:0;width:27px;height:27px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #d9cba6}
+    .mj-step.is-completed .mj-node{background:linear-gradient(135deg,#d8bc72,#a8862f);border-color:transparent;box-shadow:0 4px 12px rgba(168,134,47,.35)}
+    .mj-step.is-completed .mj-node svg{display:block}
+    .mj-node svg{display:none;width:13px;height:13px}
+    .mj-step.is-in_progress .mj-node{border:2px solid #b8922a;animation:mjPulse 2.4s ease-in-out infinite}
+    .mj-step.is-in_progress .mj-node::after{content:"";width:9px;height:9px;border-radius:50%;background:#b8922a}
+    .mj-name{font-size:12.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#161412;padding-top:5px}
+    .mj-step.is-pending .mj-name{color:#a59c88;font-weight:500}
+    .mj-tag{font-style:normal;margin-left:12px;font-size:10px;letter-spacing:.2em;color:#8f7236;border:1px solid #d9cba6;border-radius:999px;padding:3px 10px;background:#fbf6e8;font-weight:500;white-space:nowrap}
+    .mj-desc{font-family:var(--font-display);font-style:italic;font-size:14px;line-height:1.65;color:#7a7060;margin:5px 0 0;max-width:560px}
+    .mj-step.is-pending .mj-desc{color:#b3aa97}
+    .mj-quote{font-size:13px;line-height:1.7;color:#5f5a52;margin:8px 0 0;padding-left:14px;border-left:1px solid #c9b27c}
+    .mj-date{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8f7236;margin-top:8px}
+    .mj-delivery{margin-top:30px;padding:20px 24px;border:1px solid #e6dcc3;border-radius:12px;background:#fff;display:flex;gap:30px;flex-wrap:wrap}
+    .mj-delivery div{font-size:13px;color:#161412}
+    .mj-delivery small{display:block;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#8a7f69;margin-bottom:5px}
+    .mj-empty{text-align:center;padding:54px 24px;border:1px dashed #d9cba6;border-radius:16px;background:#fffdf8}
+    .mj-empty h3{font-family:var(--font-display);font-weight:400;font-size:18px;letter-spacing:.06em;margin:0 0 10px;color:#161412}
+    .mj-empty p{font-size:13px;color:#6f6a60;line-height:1.8;max-width:420px;margin:0 auto}
+    @keyframes mjIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+    @keyframes mjPulse{0%,100%{box-shadow:0 0 0 0 rgba(184,146,42,.45)}50%{box-shadow:0 0 0 9px rgba(184,146,42,0)}}
+    @media(prefers-reduced-motion:reduce){.mj-card,.mj-step.is-in_progress .mj-node{animation:none}.mj-bar i{transition:none}html{scroll-behavior:auto}}
+    @media(max-width:640px){.mj-card summary{padding:22px 20px}.mj-body{padding:0 20px 28px}.mj-title{font-size:18px}.mj-thumbs img{width:46px;height:46px}.mj-step{padding-left:50px}}
   </style>
 </head>
 <body>
@@ -68,6 +124,11 @@
 
       <div id="ml-member">
         <div class="ml-tiles" id="ml-tiles"></div>
+        <section class="ml-section" id="ml-journey" style="display:none">
+          <h2 class="ml-heading">My VIE Order Journey</h2>
+          <p class="ml-lede">Check your order status and follow its journey from creation to delivery.</p>
+          <div class="mj-list" id="ml-journey-list"></div>
+        </section>
         <section id="ml-private" style="display:none">
           <h2 class="ml-heading">Your Private Collection</h2>
           <div class="ml-grid" id="ml-grid"></div>
@@ -92,6 +153,54 @@
   <script>
     /* Member Lounge page. Uses vjAuth(), sbGet(), productCardHtml(), PRODUCT_SELECT, SUPABASE_URL/KEY from script.js.
        Access is decided by the database (RPC lounge_me), not by this page. */
+    /* ── My VIE Order Journey: builds the timeline for each of the client's orders ── */
+    const MJ_CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>';
+    const mjDate = (d) => (d ? new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "");
+    const mjImg = (u) => (/^(https?:)?\/\//.test(u || "") || String(u || "").startsWith("/") ? u : "");
+    const MJ_STATUS = { in_progress: "In the making", completed: "Completed", cancelled: "Cancelled" };
+    function journeyHtml(orders) {
+      if (!orders || !orders.length) {
+        return `<div class="mj-empty"><h3>Your journey begins here</h3><p>Once your order is confirmed, you will be able to follow every stage of its creation, from the first sketch to your doorstep.</p></div>`;
+      }
+      const rank = { in_progress: 0, completed: 1, cancelled: 2 };
+      const sorted = [...orders].sort((a, b) => (rank[a.status] - rank[b.status]) || (new Date(b.created_at) - new Date(a.created_at)));
+      return sorted.map((o, idx) => {
+        const steps = [...(o.steps || [])].sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+        const done = steps.filter((s) => s.status === "completed").length;
+        const pct = steps.length ? Math.round((done / steps.length) * 100) : 0;
+        const items = Array.isArray(o.items) ? o.items : [];
+        const title = o.title || items.map((i) => i.name).filter(Boolean).join(", ") || "Your order";
+        const thumbs = items.map((i) => mjImg(i.image)).filter(Boolean).slice(0, 4).map((u) => `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()" />`).join("");
+        const expected = o.status === "in_progress" && o.expected_delivery ? ` &middot; Expected by ${esc(mjDate(o.expected_delivery))}` : "";
+        const stepsHtml = steps.map((s) => `
+          <li class="mj-step is-${esc(s.status)}">
+            <span class="mj-node">${MJ_CHECK}</span>
+            <div class="mj-name">${esc(s.step_name)}${s.status === "in_progress" ? `<em class="mj-tag">In the making</em>` : ""}</div>
+            ${s.step_description ? `<p class="mj-desc">${esc(s.step_description)}</p>` : ""}
+            ${s.note ? `<p class="mj-quote">${esc(s.note)}</p>` : ""}
+            ${s.status === "completed" && s.completed_at ? `<span class="mj-date">Completed ${esc(mjDate(s.completed_at))}</span>` : ""}
+          </li>`).join("");
+        const delivery = o.courier || o.tracking_no
+          ? `<div class="mj-delivery">${o.courier ? `<div><small>Courier</small>${esc(o.courier)}</div>` : ""}${o.tracking_no ? `<div><small>Tracking number</small>${esc(o.tracking_no)}</div>` : ""}</div>` : "";
+        return `
+        <details class="mj-card"${idx === 0 ? " open" : ""}>
+          <summary>
+            <div><div class="mj-eyebrow">Order ${esc(o.order_no)}</div>
+              <div class="mj-title">${esc(title)}</div>
+              <div class="mj-meta">Placed ${esc(mjDate(o.created_at))}${expected}</div></div>
+            <div class="mj-right"><div class="mj-thumbs">${thumbs}</div>
+              <span class="mj-pill is-${esc(o.status)}">${esc(MJ_STATUS[o.status] || o.status)}</span><span class="mj-chev"></span></div>
+          </summary>
+          <div class="mj-body">
+            ${steps.length ? `<div class="mj-progress"><div class="mj-bar"><i style="width:${pct}%"></i></div><div class="mj-count">${done} of ${steps.length} stages complete</div></div>` : ""}
+            ${o.client_note ? `<div class="mj-msg">${esc(o.client_note)}</div>` : ""}
+            ${steps.length ? `<ol class="mj-steps">${stepsHtml}</ol>` : ""}
+            ${delivery}
+          </div>
+        </details>`;
+      }).join("");
+    }
+
     (async function () {
       const show = (id) => ["ml-loading", "ml-guest", "ml-nomember", "ml-member"].forEach((x) => {
         document.getElementById(x).style.display = x === id ? "block" : "none";
@@ -117,12 +226,23 @@
 
       const secs = me.sections || [];
       const tiles = [];
-      if (secs.includes("orders")) tiles.push(["account.html#ac-orders-section", "Order Tracking & History", "Follow every order from design to delivery, with tracking and documents."]);
+      if (secs.includes("orders")) tiles.push(["#ml-journey", "My VIE Order Journey", "Check your order status and follow its journey from creation to delivery."]);
       if (secs.includes("enquiries")) tiles.push(["account.html", "Your Enquiries", "See the status of everything you have asked us about."]);
       tiles.push(["contact.html", "Request a New Design", "Tell us about your next bespoke piece."]);
       document.getElementById("ml-tiles").innerHTML = tiles.map((t) =>
         `<a class="ml-tile" href="${t[0]}"><h3>${esc(t[1])}</h3><p>${esc(t[2])}</p></a>`).join("");
       show("ml-member");
+
+      if (secs.includes("orders")) {
+        document.getElementById("ml-journey").style.display = "block";
+        const list = document.getElementById("ml-journey-list");
+        try {
+          const rows = await sbGet("lounge_orders?select=*,steps:lounge_order_steps(*)&order=created_at.desc", true);
+          list.innerHTML = journeyHtml(rows);
+        } catch (e) {
+          list.innerHTML = `<div class="mj-empty"><h3>Your journey is being prepared</h3><p>We could not load your orders just now. Please refresh in a moment.</p></div>`;
+        }
+      }
 
       if (secs.includes("private")) {
         document.getElementById("ml-private").style.display = "block";
