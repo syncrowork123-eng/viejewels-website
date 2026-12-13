@@ -1626,7 +1626,8 @@
       <div class="form-grid">
         <div class="form-group"><label>SKU (Unique) *</label><input type="text" id="f-sku" placeholder="E.G. VB1002" oninput="onSkuInput()" onchange="syncStdImagesFromSku()" /><div class="form-hint" id="f-sku-hint" style="color:#c0392b;font-weight:600"></div></div>
         <div class="form-group"><label>Design Name</label><input type="text" id="f-name" placeholder="e.g. Petralia" /><div class="form-hint" id="f-name-hint"></div></div>
-        <div class="form-group"><label>Private for client</label><select id="f-private-client"><option value="">— Public (everyone) —</option></select><div class="form-hint">Pick a Member Lounge client to make this design visible to that client only.</div></div>
+        <div class="form-group"><label>Private for client</label><select id="f-private-client" onchange="onPrivateClientChange()"><option value="">— Public (everyone) —</option></select><div class="form-hint">Pick a Member Lounge client to make this design visible to that client only.</div></div>
+        <div class="form-group" style="grid-column:1/-1"><label>Visible to client groups</label><div id="f-groups" onchange="onGroupToggle()" style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px"><span class="form-hint">Loading groups…</span></div><div class="form-hint">Tick one or more groups to make this design exclusive to the clients in those groups. It still appears in Collections — but only for them. A design is either for one client or for groups, not both.</div></div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px">
         <button type="button" class="btn btn-secondary btn-sm" id="pm-suggest-btn" onclick="pmSuggest()" title="Suggest a design name, short description and product story">✨ Suggest text</button>
@@ -4548,6 +4549,7 @@ function openProductModal(id=null){
   clearTimeout(skuTimer); showSkuError("");
   document.getElementById("product-modal-title").textContent=id?"Edit Product":"Add Product";
   fillPrivateClient(id ? ((allProducts.find(x=>String(x.id)===String(id))||{}).private_client_id||"") : "");
+    fillProductGroups(id||null);
 
   populateProductJewelTypeDropdown();
   populateProductSizeDropdown('');   // reset size field to its default mode
@@ -5335,6 +5337,20 @@ async function fillPrivateClient(selected){
     window.__loungeReady=true;   // only now may Save write the private_client_id column
   }catch(e){ console.warn("Member Lounge clients not available:", e.message); }
 }
+// ── Member Lounge: "Visible to client groups" ──
+function onPrivateClientChange(){ if(document.getElementById("f-private-client").value) document.querySelectorAll("#f-groups input").forEach(i=>i.checked=false); }
+function onGroupToggle(){ if(document.querySelector("#f-groups input:checked")){ const el=document.getElementById("f-private-client"); if(el) el.value=""; } }
+async function fillProductGroups(pid){
+  window.__groupsReady=false;
+  const box=document.getElementById("f-groups"); if(!box) return;
+  try{
+    const gs=await sb("client_groups?select=id,name&order=name.asc");
+    const mine=pid ? (await sb("product_group_access?select=group_id&product_id=eq."+encodeURIComponent(pid))).map(r=>r.group_id) : [];
+    box.innerHTML=gs.length ? gs.map(g=>`<label style="display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-weight:400"><input type="checkbox" value="${esc(g.id)}" ${mine.includes(g.id)?"checked":""}/> ${esc(g.name)}</label>`).join("")
+      : '<span class="form-hint">No groups yet — create them in Member Lounge → Client Groups.</span>';
+    window.__groupsReady=true;   // only now may Save write the group assignments
+  }catch(e){ box.innerHTML='<span class="form-hint">Groups are not available yet (run member-lounge-groups.sql).</span>'; }
+}
 let skuTimer = null;
 function showSkuError(text){
   document.getElementById("f-sku-hint").textContent = text;
@@ -5387,6 +5403,7 @@ async function saveProduct(opts){
   const firstStoneRow = productStoneRows[0];
   const stoneText = firstStoneRow ? [firstStoneRow.stone_type, firstStoneRow.shape].filter(Boolean).join(" ") : null;
 
+  const chosenGroups=window.__groupsReady ? [...document.querySelectorAll("#f-groups input:checked")].map(i=>i.value) : [];
   const payload={
     name: nameVal,
     sku,
@@ -5396,7 +5413,7 @@ async function saveProduct(opts){
     stock_status: gv("f-stock-status")||'In Stock',
     sort_order: parseInt(gv("f-sort-order"))||0,
     is_active: gv("f-active")==="true",
-    ...(window.__loungeReady && {private_client_id: gv("f-private-client")||null}),
+    ...(window.__loungeReady && {private_client_id: chosenGroups.length ? null : (gv("f-private-client")||null)}),
     size: sizeVal,
     stone: stoneText,
     net_weight_18k:   parseFloat(gv("f-wt-18k"))||0,
@@ -5414,8 +5431,24 @@ async function saveProduct(opts){
 
   try {
     let pid=editingProductId;
-    if(editingProductId) await sb("products?id=eq."+editingProductId,"PATCH",payload);
-    else { const r=await sb("products","POST",payload); pid=r[0].id; }
+    // client-group access (rows in product_group_access). Order matters so a design is never public by accident:
+    // adding groups happens BEFORE the product becomes group-only; removing groups happens AFTER it is saved.
+    const syncGroups=async(id)=>{
+      if(!window.__groupsReady) return;
+      try{
+        await sb("product_group_access?product_id=eq."+encodeURIComponent(id),"DELETE");
+        for(const gid of chosenGroups) await sb("product_group_access","POST",{product_id:id,group_id:gid});
+      }catch(e){ console.error("groups:",e); toast("Saved, but the client groups could not be updated: "+e.message,"error"); }
+    };
+    if(editingProductId){
+      if(chosenGroups.length){ await syncGroups(editingProductId); await sb("products?id=eq."+editingProductId,"PATCH",payload); }
+      else { await sb("products?id=eq."+editingProductId,"PATCH",payload); await syncGroups(editingProductId); }
+    } else {
+      const hold=chosenGroups.length && payload.is_active;     // keep a brand-new group design hidden until its groups are saved
+      const r=await sb("products","POST",hold?{...payload,is_active:false}:payload); pid=r[0].id;
+      await syncGroups(pid);
+      if(hold) await sb("products?id=eq."+pid,"PATCH",{is_active:true});
+    }
     // only one main product per family: clear the flag on the others
     if(pid && DF_MAIN && payload.is_family_main){
       try{ await sb("products?design_family=ilike."+dfIlike(gv("f-family"))+"&id=neq."+pid,"PATCH",{is_family_main:false}); }
