@@ -127,7 +127,7 @@
     .mj-list{display:grid;gap:22px}
     .mj-card{background:linear-gradient(180deg,#fffdf8,#fbf7ee);border:1px solid #e6dcc3;border-radius:16px;box-shadow:0 18px 50px rgba(22,20,18,.07);overflow:hidden;animation:mjIn .8s ease both}
     .mj-card:nth-child(2){animation-delay:.12s}.mj-card:nth-child(3){animation-delay:.24s}
-    .mj-card summary{list-style:none;cursor:pointer;padding:28px 32px;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    .mj-card summary,.mj-solohead{list-style:none;cursor:pointer;padding:28px 32px;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
     .mj-card summary::-webkit-details-marker{display:none}
     .mj-eyebrow{font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:#8f7236}
     .mj-title{font-family:var(--font-display);font-size:22px;font-weight:400;letter-spacing:.02em;color:#161412;margin:8px 0 6px;line-height:1.3}
@@ -145,7 +145,7 @@
     .mj-bar{flex:1;height:3px;background:#eee5cf;border-radius:3px;overflow:hidden}
     .mj-bar i{display:block;height:100%;background:linear-gradient(90deg,#d8bc72,#a8862f);border-radius:3px;transition:width 1.2s ease}
     .mj-count{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a7f69;white-space:nowrap}
-    .mj-msg{margin:22px 0 4px;padding:18px 22px;border-left:2px solid #c9b27c;background:#fbf6e8;font-family:var(--font-display);font-style:italic;font-size:15px;line-height:1.7;color:#5f5a52;border-radius:0 10px 10px 0}
+    .mj-msg{margin:22px 0 4px;padding:18px 22px;border-left:2px solid #c9b27c;background:#fbf6e8;font-family:var(--font-display);font-size:15px;line-height:1.7;color:#5f5a52;border-radius:0 10px 10px 0}
     .mj-steps{list-style:none;margin:28px 0 0;padding:0}
     .mj-step{position:relative;padding:0 0 30px 58px;min-height:30px}
     .mj-step:last-child{padding-bottom:0}
@@ -161,7 +161,7 @@
     .mj-name{font-size:12.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#161412;padding-top:5px}
     .mj-step.is-pending .mj-name{color:#a59c88;font-weight:500}
     .mj-tag{font-style:normal;margin-left:12px;font-size:10px;letter-spacing:.2em;color:#8f7236;border:1px solid #d9cba6;border-radius:999px;padding:3px 10px;background:#fbf6e8;font-weight:500;white-space:nowrap}
-    .mj-desc{font-family:var(--font-display);font-style:italic;font-size:14px;line-height:1.65;color:#7a7060;margin:5px 0 0;max-width:560px}
+    .mj-desc{font-family:var(--font-display);font-size:14px;line-height:1.65;color:#7a7060;margin:5px 0 0;max-width:560px}
     .mj-step.is-pending .mj-desc{color:#b3aa97}
     .mj-quote{font-size:13px;line-height:1.7;color:#5f5a52;margin:8px 0 0;padding-left:14px;border-left:1px solid #c9b27c}
     .mj-date{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8f7236;margin-top:8px}
@@ -173,6 +173,30 @@
     .mj-empty p{font-size:13px;color:#6f6a60;line-height:1.8;max-width:420px;margin:0 auto}
     @keyframes mjIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
     @keyframes mjPulse{0%,100%{box-shadow:0 0 0 0 rgba(184,146,42,.45)}50%{box-shadow:0 0 0 9px rgba(184,146,42,0)}}
+    /* ── order views: List / Tiles ── */
+    .mj-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px}
+    .mj-total{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8a7f69}
+    .mj-toggle{display:inline-flex;border:1px solid #d9cba6;border-radius:999px;overflow:hidden;background:#fff}
+    .mj-toggle button{border:0;background:transparent;padding:9px 20px;font:inherit;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8f7236;cursor:pointer;transition:background .2s,color .2s}
+    .mj-toggle button+button{border-left:1px solid #d9cba6}
+    .mj-toggle button.on{background:linear-gradient(135deg,#d8bc72,#a8862f);color:#fff}
+    .mj-rows{display:grid;gap:12px}
+    .mj-row{background:#fffdf8;border:1px solid #e6dcc3;border-radius:12px;overflow:hidden}
+    .mj-row summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:150px minmax(0,1fr) 190px 140px 16px;gap:18px;align-items:center;padding:16px 22px}
+    .mj-row summary::-webkit-details-marker{display:none}
+    .mj-row[open] .mj-chev{transform:rotate(-135deg)}
+    .mj-row:hover{border-color:#c9b27c}
+    .mj-rtitle{font-size:15px;color:#161412;line-height:1.4;margin:0 0 3px}
+    .mj-type{display:inline-block;margin-top:6px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#8f7236;border:1px solid #e3d9c2;border-radius:999px;padding:3px 10px;background:#fbf6e8}
+    .mj-mini{display:grid;gap:6px}
+    .mj-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+    .mj-tile{display:flex;flex-direction:column;gap:10px;text-align:left;font:inherit;cursor:pointer;background:linear-gradient(180deg,#fffdf8,#fbf7ee);border:1px solid #e6dcc3;border-radius:14px;padding:22px 22px 20px;box-shadow:0 10px 30px rgba(22,20,18,.05);transition:transform .25s,box-shadow .25s,border-color .25s}
+    .mj-tile:hover{transform:translateY(-2px);border-color:#c9b27c;box-shadow:0 16px 38px rgba(22,20,18,.09)}
+    .mj-tile .mj-title{font-size:18px;margin:2px 0 0}
+    .mj-tile .mj-pill{align-self:flex-start}
+    .mj-back{display:inline-block;margin:0 0 16px;background:none;border:0;padding:0;font:inherit;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:#8f7236;cursor:pointer}
+    .mj-back:hover{text-decoration:underline;text-underline-offset:4px}
+    @media(max-width:760px){.mj-row summary{grid-template-columns:1fr auto;gap:10px 14px}.mj-row summary>:nth-child(3){grid-column:1/-1;order:5}.mj-row summary>:nth-child(5){display:none}}
     @media(prefers-reduced-motion:reduce){.mj-card,.mj-step.is-in_progress .mj-node{animation:none}.mj-bar i{transition:none}html{scroll-behavior:auto}}
     @media(max-width:640px){.mj-card summary{padding:22px 20px}.mj-body{padding:0 20px 28px}.mj-title{font-size:18px}.mj-thumbs img{width:46px;height:46px}.mj-step{padding-left:50px}}
     @media(max-width:520px){.ml-row{flex-wrap:wrap}.ml-row-price{width:100%}}
@@ -353,47 +377,79 @@
     const mjDate = (d) => (d ? new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "");
     const mjImg = (u) => (/^(https?:)?\/\//.test(u || "") || String(u || "").startsWith("/") ? u : "");
     const MJ_STATUS = { in_progress: "In the making", completed: "Completed", cancelled: "Cancelled" };
-    function journeyHtml(orders) {
-      if (!orders || !orders.length) {
-        return `<div class="mj-empty"><h3>Your journey begins here</h3><p>Once your order is confirmed, you will be able to follow every stage of its creation, from the first sketch to your doorstep.</p></div>`;
-      }
+    const MJ_EMPTY = `<div class="mj-empty"><h3>Your journey begins here</h3><p>Once your order is confirmed, you will be able to follow every stage of its creation, from the first sketch to your doorstep.</p></div>`;
+
+    /* the facts every layout needs about one order */
+    function mjInfo(o) {
+      const steps = [...(o.steps || [])].sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+      const done = steps.filter((s) => s.status === "completed").length;
+      const items = Array.isArray(o.items) ? o.items : [];
+      return {
+        o, steps, done, total: steps.length, pct: steps.length ? Math.round((done / steps.length) * 100) : 0,
+        title: o.title || items.map((i) => i.name).filter(Boolean).join(", ") || "Your order",
+        thumbs: items.map((i) => mjImg(i.image)).filter(Boolean).slice(0, 4).map((u) => `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()" />`).join(""),
+        expected: o.status === "in_progress" && o.expected_delivery ? `Expected by ${esc(mjDate(o.expected_delivery))}` : "",
+        pill: `<span class="mj-pill is-${esc(o.status)}">${esc(MJ_STATUS[o.status] || o.status)}</span>`,
+        type: o.order_type ? esc(o.order_type) : "",
+      };
+    }
+    const mjBar = (i) => (i.total ? `<div class="mj-mini"><div class="mj-bar"><i style="width:${i.pct}%"></i></div><div class="mj-count">${i.done} of ${i.total} stages</div></div>` : `<div></div>`);
+    /* the full journey of one order: progress, message, every stage, delivery */
+    function mjDetail(i) {
+      const o = i.o;
+      const stepsHtml = i.steps.map((s) => `
+        <li class="mj-step is-${esc(s.status)}">
+          <span class="mj-node">${MJ_CHECK}</span>
+          <div class="mj-name">${esc(s.step_name)}${s.status === "in_progress" ? `<em class="mj-tag">In the making</em>` : ""}</div>
+          ${s.step_description ? `<p class="mj-desc">${esc(s.step_description)}</p>` : ""}
+          ${s.note ? `<p class="mj-quote">${esc(s.note)}</p>` : ""}
+          ${s.status === "completed" && s.completed_at ? `<span class="mj-date">Completed ${esc(mjDate(s.completed_at))}</span>` : ""}
+        </li>`).join("");
+      const delivery = o.courier || o.tracking_no
+        ? `<div class="mj-delivery">${o.courier ? `<div><small>Courier</small>${esc(o.courier)}</div>` : ""}${o.tracking_no ? `<div><small>Tracking number</small>${esc(o.tracking_no)}</div>` : ""}</div>` : "";
+      return `<div class="mj-body">
+        ${i.total ? `<div class="mj-progress"><div class="mj-bar"><i style="width:${i.pct}%"></i></div><div class="mj-count">${i.done} of ${i.total} stages complete</div></div>` : ""}
+        ${o.client_note ? `<div class="mj-msg">${esc(o.client_note)}</div>` : ""}
+        ${i.total ? `<ol class="mj-steps">${stepsHtml}</ol>` : ""}
+        ${delivery}
+      </div>`;
+    }
+    /* all orders, as a List (each row opens its journey) or as Tiles (a tile opens its journey) */
+    function journeyHtml(orders, mode, openId) {
+      if (!orders || !orders.length) return MJ_EMPTY;
       const rank = { in_progress: 0, completed: 1, cancelled: 2 };
-      const sorted = [...orders].sort((a, b) => (rank[a.status] - rank[b.status]) || (new Date(b.created_at) - new Date(a.created_at)));
-      return sorted.map((o, idx) => {
-        const steps = [...(o.steps || [])].sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
-        const done = steps.filter((s) => s.status === "completed").length;
-        const pct = steps.length ? Math.round((done / steps.length) * 100) : 0;
-        const items = Array.isArray(o.items) ? o.items : [];
-        const title = o.title || items.map((i) => i.name).filter(Boolean).join(", ") || "Your order";
-        const thumbs = items.map((i) => mjImg(i.image)).filter(Boolean).slice(0, 4).map((u) => `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()" />`).join("");
-        const expected = o.status === "in_progress" && o.expected_delivery ? ` &middot; Expected by ${esc(mjDate(o.expected_delivery))}` : "";
-        const stepsHtml = steps.map((s) => `
-          <li class="mj-step is-${esc(s.status)}">
-            <span class="mj-node">${MJ_CHECK}</span>
-            <div class="mj-name">${esc(s.step_name)}${s.status === "in_progress" ? `<em class="mj-tag">In the making</em>` : ""}</div>
-            ${s.step_description ? `<p class="mj-desc">${esc(s.step_description)}</p>` : ""}
-            ${s.note ? `<p class="mj-quote">${esc(s.note)}</p>` : ""}
-            ${s.status === "completed" && s.completed_at ? `<span class="mj-date">Completed ${esc(mjDate(s.completed_at))}</span>` : ""}
-          </li>`).join("");
-        const delivery = o.courier || o.tracking_no
-          ? `<div class="mj-delivery">${o.courier ? `<div><small>Courier</small>${esc(o.courier)}</div>` : ""}${o.tracking_no ? `<div><small>Tracking number</small>${esc(o.tracking_no)}</div>` : ""}</div>` : "";
-        return `
-        <details class="mj-card"${idx === 0 ? " open" : ""}>
+      const all = [...orders].sort((a, b) => (rank[a.status] - rank[b.status]) || (new Date(b.created_at) - new Date(a.created_at))).map(mjInfo);
+      const tools = `<div class="mj-tools"><span class="mj-total">${all.length} order${all.length === 1 ? "" : "s"}</span>
+        <div class="mj-toggle" role="group" aria-label="View as"><button type="button" data-mode="list" class="${mode === "list" ? "on" : ""}">List</button><button type="button" data-mode="tiles" class="${mode === "tiles" ? "on" : ""}">Tiles</button></div></div>`;
+      const one = openId && all.find((i) => String(i.o.id) === String(openId));
+      if (mode === "tiles" && one) {
+        return tools + `<button type="button" class="mj-back" data-back>&larr; All orders</button>
+          <div class="mj-card"><div class="mj-solohead"><div><div class="mj-eyebrow">Order ${esc(one.o.order_no)}${one.type ? " &middot; " + one.type : ""}</div>
+            <div class="mj-title">${esc(one.title)}</div><div class="mj-meta">Placed ${esc(mjDate(one.o.created_at))}${one.expected ? " &middot; " + one.expected : ""}</div></div>
+            <div class="mj-right"><div class="mj-thumbs">${one.thumbs}</div>${one.pill}</div></div>${mjDetail(one)}</div>`;
+      }
+      if (mode === "tiles") {
+        return tools + `<div class="mj-tiles">${all.map((i) => `
+          <button type="button" class="mj-tile" data-open="${esc(i.o.id)}">
+            <div class="mj-eyebrow">Order ${esc(i.o.order_no)}</div>
+            <div class="mj-title">${esc(i.title)}</div>
+            ${i.type ? `<span class="mj-type">${i.type}</span>` : ""}
+            ${mjBar(i)}
+            ${i.pill}
+            <div class="mj-meta">Placed ${esc(mjDate(i.o.created_at))}${i.expected ? "<br>" + i.expected : ""}</div>
+          </button>`).join("")}</div>`;
+      }
+      return tools + `<div class="mj-rows">${all.map((i) => `
+        <details class="mj-row"${all.length === 1 ? " open" : ""}>
           <summary>
-            <div><div class="mj-eyebrow">Order ${esc(o.order_no)}</div>
-              <div class="mj-title">${esc(title)}</div>
-              <div class="mj-meta">Placed ${esc(mjDate(o.created_at))}${expected}</div></div>
-            <div class="mj-right"><div class="mj-thumbs">${thumbs}</div>
-              <span class="mj-pill is-${esc(o.status)}">${esc(MJ_STATUS[o.status] || o.status)}</span><span class="mj-chev"></span></div>
+            <div><div class="mj-eyebrow">Order ${esc(i.o.order_no)}</div>${i.type ? `<span class="mj-type">${i.type}</span>` : ""}</div>
+            <div><div class="mj-rtitle">${esc(i.title)}</div><div class="mj-meta">Placed ${esc(mjDate(i.o.created_at))}${i.expected ? " &middot; " + i.expected : ""}</div></div>
+            ${mjBar(i)}
+            <div>${i.pill}</div>
+            <span class="mj-chev"></span>
           </summary>
-          <div class="mj-body">
-            ${steps.length ? `<div class="mj-progress"><div class="mj-bar"><i style="width:${pct}%"></i></div><div class="mj-count">${done} of ${steps.length} stages complete</div></div>` : ""}
-            ${o.client_note ? `<div class="mj-msg">${esc(o.client_note)}</div>` : ""}
-            ${steps.length ? `<ol class="mj-steps">${stepsHtml}</ol>` : ""}
-            ${delivery}
-          </div>
-        </details>`;
-      }).join("");
+          ${mjDetail(i)}
+        </details>`).join("")}</div>`;
     }
 
 
@@ -529,9 +585,20 @@
     const LOAD = {
       /* My VIE Order Journey */
       async orders() {
-        const list = $("body-orders"); list.className = "mj-list";
-        try { list.innerHTML = journeyHtml(await sbGet("lounge_orders?select=*,steps:lounge_order_steps(*)&order=created_at.desc", true)); }
-        catch (e) { list.innerHTML = `<div class="mj-empty"><h3>Your journey is being prepared</h3><p>We could not load your orders just now. Please refresh in a moment.</p></div>`; }
+        const box = $("body-orders");
+        let rows;
+        try { rows = await sbGet("lounge_orders?select=*,steps:lounge_order_steps(*)&order=created_at.desc", true); }
+        catch (e) { box.innerHTML = `<div class="mj-empty"><h3>Your journey is being prepared</h3><p>We could not load your orders just now. Please refresh in a moment.</p></div>`; return; }
+        let mode = "list", openId = null;
+        try { if (localStorage.getItem("ml_orders_mode") === "tiles") mode = "tiles"; } catch (e) {}
+        const paint = () => { box.innerHTML = journeyHtml(rows, mode, openId); };
+        box.addEventListener("click", (e) => {
+          const m = e.target.closest("[data-mode]"), o = e.target.closest("[data-open]"), b = e.target.closest("[data-back]");
+          if (m) { mode = m.dataset.mode; openId = null; try { localStorage.setItem("ml_orders_mode", mode); } catch (x) {} }
+          else if (o) openId = o.dataset.open; else if (b) openId = null; else return;
+          paint(); if (o || b) window.scrollTo({ top: Math.max(0, box.getBoundingClientRect().top + window.scrollY - 120), behavior: "smooth" });
+        });
+        paint();
       },
 
       /* My Enquiries */
