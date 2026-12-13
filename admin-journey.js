@@ -1,8 +1,11 @@
 // ════════════════════════════════════════════════════════════════
 // VIE JEWELS ADMIN — Order Journey
 //  1) Masters → "Order Journey": the list of process names (Casting, Stone Setting …)
-//  2) New tab "Order Journeys": confirm Enquiries as orders, assign processes, mark each
-//     one Pending / In the making / Completed. Clients see only their own orders.
+//  1b) Order types (Jewelry Manufacturing, CAD Order, Image Rendering Order, Video Animation Order …):
+//     each has its own processes; the admin can add / rename / delete types. Needs member-lounge-order-types.sql
+//  2) Tab "Order Journeys" (the old Enquiries tab now lives inside it): all enquiries, confirm enquiries as orders,
+//     add orders manually, type your own order number, mark each process Pending / In the making / Completed.
+//     Clients see only their own orders.
 // Loaded from admin.html with <script src="admin-journey.js"></script> (after admin-lounge.js)
 // Uses globals from admin.html: sb(), esc(), toast(), openConfirm(), allEnquiries, loadEnquiries(), formatEnquiryItems()
 // ════════════════════════════════════════════════════════════════
@@ -23,6 +26,26 @@
     return { done, total: s.length, pct: s.length ? Math.round((done / s.length) * 100) : 0 };
   };
 
+  // Order types, each with its own processes
+  let types = [], typeId = null, mSteps = [];
+  const loadTypes = async () => { types = (await sb("order_types?select=*&order=sort_order.asc,created_at.asc")) || []; };
+  const stepsForType = (id, onlyActive) => sb("journey_steps?select=*&order_type_id=eq." + id + (onlyActive ? "&is_active=eq.true" : "") + "&order=sort_order.asc,created_at.asc");
+  const typeOptions = (sel) => types.filter((t) => t.is_active).map((t) => `<option value="${t.id}" ${t.id === sel ? "selected" : ""}>${esc(t.name)}</option>`).join("");
+  const checksHtml = (list) => list.length
+    ? list.map((x) => `<label><input type="checkbox" value="${x.id}" checked /><span><b>${esc(x.name)}</b>${x.description ? `<br><span class="oj-note">${esc(x.description)}</span>` : ""}</span></label>`).join("")
+    : `<div class="oj-warn">No active processes for this order type yet. Add them under Masters → Order Journey first.</div>`;
+  // Switching the order type in a form swaps in that type's own processes
+  const wireType = (selId, checksId) => $(selId).addEventListener("change", async (e) => {
+    try { steps = await stepsForType(e.target.value, true); $(checksId).innerHTML = checksHtml(steps); } catch (x) { toast("Could not load processes: " + x.message, "error"); }
+  });
+  // Order type + the number the admin typed (empty = automatic VO-####)
+  const orderMeta = (typeSel, noInp) => {
+    const t = types.find((x) => x.id === $(typeSel).value), no = $(noInp).value.trim();
+    return Object.assign({ order_type_id: t ? t.id : null, order_type: t ? t.name : null }, no ? { order_no: no } : {});
+  };
+  const dupMsg = (e, fromEnquiry) => /order_no/i.test(e.message) ? "That order number is already used by another order. Please type a different one."
+    : fromEnquiry && /23505|duplicate/i.test(e.message) ? "This enquiry has already been confirmed as an order." : "Error: " + e.message;
+
   const style = document.createElement("style");
   style.textContent = `
     .oj-head{padding:4px 0 18px}
@@ -36,7 +59,7 @@
     .oj-in{width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid transparent;border-radius:8px;background:transparent;font:inherit;font-size:13px;color:var(--text);outline:none;transition:border-color .2s,background .2s}
     .oj-in:hover{background:var(--surface2)} .oj-in:focus{border-color:var(--accent);background:#fff}
     .oj-name{font-size:14px;font-weight:600;letter-spacing:.02em}
-    .oj-desc{color:var(--text-muted);font-style:italic}
+    .oj-desc{color:var(--text-muted)}
     .oj-switch{font-size:12px;color:var(--text-muted);display:flex;gap:6px;align-items:center;white-space:nowrap}
     .oj-mv{display:flex;gap:4px}
     .oj-mv button,.oj-x{border:1px solid var(--border);background:var(--surface);border-radius:8px;width:30px;height:30px;cursor:pointer;color:var(--text-muted)}
@@ -74,7 +97,17 @@
     .oj-grid input:focus,.oj-grid select:focus,.oj-grid textarea:focus{border-color:var(--accent)}
     .oj-h3{font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:22px 0 8px}
     .oj-checks label{display:flex;gap:8px;align-items:flex-start;padding:7px 0;font-size:13px;text-transform:none;letter-spacing:0;font-weight:400;color:var(--text)}
-    @media(max-width:700px){.oj-grid{grid-template-columns:1fr}.oj-step{flex-wrap:wrap}}`;
+    .oj-typebar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
+    .oj-tabs{display:flex;gap:8px;flex-wrap:wrap}
+    .oj-tbtn{border:1px solid var(--border);background:var(--surface);color:var(--text-muted);border-radius:999px;padding:9px 18px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+    .oj-tbtn:hover{border-color:var(--accent);color:var(--accent)}
+    .oj-tbtn.on{background:linear-gradient(135deg,#d8bc72,#b8922a);color:#fff;border-color:transparent}
+    .oj-newtype{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+    .oj-newtype input{padding:9px 14px;border:1px solid var(--border);border-radius:999px;font:inherit;font-size:13px;background:#fff;outline:none;min-width:190px}
+    .oj-newtype input:focus{border-color:var(--accent)}
+    .oj-typehead{display:flex;gap:12px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+    .oj-tname{flex:1;min-width:200px;font-size:16px;font-weight:600}
+    @media(max-width:700px){.oj-grid{grid-template-columns:1fr}.oj-step{flex-wrap:wrap}.oj-newtype{margin-left:0}}`;
   document.head.appendChild(style);
 
   // ───────────────────────────── 1) MASTERS → ORDER JOURNEY ─────────────────────────────
@@ -88,8 +121,12 @@
     sp.innerHTML = `
       <div class="oj-head"><div class="sm-eyebrow">Order Journey</div>
         <h2 class="sm-title">The steps of <em>every creation</em></h2>
-        <p class="oj-sub">The processes a piece goes through, in order. When you confirm an order you choose which of these apply, then mark each one <b>In the making</b> or <b>Completed</b>. Clients read the name and the line under it. Changes here never alter orders already confirmed.</p></div>
-      <div class="oj-card"><div id="oj-steps"><div class="state-msg">Loading…</div></div>
+        <p class="oj-sub">Each type of order has its own processes, in order. When you confirm or add an order you pick its type and tick which of that type's processes apply, then mark each one <b>In the making</b> or <b>Completed</b>. Clients read the name and the line under it. Changes here never alter orders already confirmed. Add as many order types as you need.</p></div>
+      <div class="oj-typebar"><div class="oj-tabs" id="oj-tabs"></div>
+        <div class="oj-newtype"><input id="oj-newtype" placeholder="New order type, e.g. Engraving" /><button class="btn btn-secondary" id="oj-newtype-add">＋ Add Type</button></div></div>
+      <div class="oj-card">
+        <div class="oj-typehead"><input class="oj-in oj-tname" id="oj-tname" title="Rename this order type" /><button class="btn btn-danger btn-sm" id="oj-tdel">Delete this type</button></div>
+        <div id="oj-steps"><div class="state-msg">Loading…</div></div>
         <div class="oj-add"><input id="oj-new-name" placeholder="New process name, e.g. Hallmarking" /><input id="oj-new-desc" placeholder="One line the client will read (optional)" /><button class="btn btn-primary" id="oj-new-add">+ Add Process</button></div></div>`;
     mastersTab.appendChild(sp);
     sbtn.addEventListener("click", () => {
@@ -98,23 +135,56 @@
       sbtn.classList.add("active"); sp.classList.add("active"); loadSteps();
     });
 
+    const curType = () => types.find((t) => t.id === typeId);
+    function renderTypes() {
+      $("oj-tabs").innerHTML = types.map((t) => `<button class="oj-tbtn ${t.id === typeId ? "on" : ""}" data-type="${t.id}">${esc(t.name)}</button>`).join("");
+      const t = curType(); $("oj-tname").value = t ? t.name : ""; $("oj-tname").disabled = !t; $("oj-tdel").style.display = t ? "" : "none";
+    }
     async function loadSteps() {
-      try { steps = await sb("journey_steps?select=*&order=sort_order.asc,created_at.asc"); renderSteps(); }
-      catch (e) { $("oj-steps").innerHTML = `<div class="state-msg">Could not load. Has member-lounge-orders.sql been run? (${esc(e.message)})</div>`; }
+      try {
+        await loadTypes();
+        if (!typeId || !curType()) typeId = types[0] ? types[0].id : null;
+        renderTypes();
+        mSteps = typeId ? await stepsForType(typeId) : [];
+        renderSteps();
+      } catch (e) { $("oj-steps").innerHTML = `<div class="state-msg">Could not load. Have member-lounge-orders.sql and member-lounge-order-types.sql been run? (${esc(e.message)})</div>`; }
     }
     function renderSteps() {
-      $("oj-steps").innerHTML = steps.length ? steps.map((s, i) => `
+      if (!typeId) { $("oj-steps").innerHTML = `<div class="state-msg">No order types yet. Add the first one above.</div>`; return; }
+      $("oj-steps").innerHTML = mSteps.length ? mSteps.map((s, i) => `
         <div class="oj-step" data-id="${s.id}">
           <div class="oj-num ${s.is_active ? "" : "off"}">${i + 1}</div>
           <div class="oj-main"><input class="oj-in oj-name" data-f="name" value="${esc(s.name)}" /><input class="oj-in oj-desc" data-f="description" value="${esc(s.description || "")}" placeholder="One line the client will read" /></div>
           <label class="oj-switch"><input type="checkbox" data-f="is_active" ${s.is_active ? "checked" : ""} /> Active</label>
           <div class="oj-mv"><button data-mv="-1" title="Move up">↑</button><button data-mv="1" title="Move down">↓</button></div>
           <button class="oj-x" data-del title="Delete">✕</button>
-        </div>`).join("") : `<div class="state-msg">No processes yet. Add the first one below.</div>`;
+        </div>`).join("") : `<div class="state-msg">No processes for ${esc(curType() ? curType().name : "this type")} yet. Add the first one below.</div>`;
     }
+    // order-type tabs: switch, add, rename, delete
+    $("oj-tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-type]"); if (b) { typeId = b.dataset.type; loadSteps(); } });
+    $("oj-newtype-add").addEventListener("click", async () => {
+      const name = $("oj-newtype").value.trim(); if (!name) { toast("Enter a name for the new order type.", "error"); return; }
+      try {
+        const r = await sb("order_types", "POST", { name, sort_order: types.reduce((m, x) => Math.max(m, x.sort_order || 0), 0) + 1 });
+        $("oj-newtype").value = ""; typeId = r[0].id; toast("Order type added. Now add its processes below."); loadSteps();
+      } catch (err) { toast(/23505|duplicate/i.test(err.message) ? "There is already an order type with that name." : "Error: " + err.message, "error"); }
+    });
+    $("oj-tname").addEventListener("change", async (e) => {
+      const t = curType(), v = e.target.value.trim(); if (!t) return;
+      if (!v) { toast("An order type needs a name.", "error"); e.target.value = t.name; return; }
+      try { await sb("order_types?id=eq." + t.id, "PATCH", { name: v }); t.name = v; renderTypes(); toast("Saved."); }
+      catch (err) { toast(/23505|duplicate/i.test(err.message) ? "There is already an order type with that name." : "Error: " + err.message, "error"); e.target.value = t.name; }
+    });
+    $("oj-tdel").addEventListener("click", () => {
+      const t = curType(); if (!t) return;
+      openConfirm(`Delete the order type "${t.name}" and all of its processes? Orders already confirmed keep their name and processes.`, async () => {
+        try { await sb("order_types?id=eq." + t.id, "DELETE"); typeId = null; toast("Order type deleted."); loadSteps(); } catch (err) { toast("Error: " + err.message, "error"); }
+      });
+    });
+    // processes of the selected type
     $("oj-steps").addEventListener("change", async (e) => {
       const f = e.target.dataset.f, row = e.target.closest(".oj-step"); if (!f || !row) return;
-      const s = steps.find((x) => x.id === row.dataset.id); if (!s) return;
+      const s = mSteps.find((x) => x.id === row.dataset.id); if (!s) return;
       let v = f === "is_active" ? e.target.checked : e.target.value.trim();
       if (f === "name" && !v) { toast("A process needs a name.", "error"); e.target.value = s.name; return; }
       if (f === "description") v = v || null;
@@ -123,14 +193,14 @@
     });
     $("oj-steps").addEventListener("click", async (e) => {
       const row = e.target.closest(".oj-step"); if (!row) return;
-      const i = steps.findIndex((x) => x.id === row.dataset.id), s = steps[i];
+      const i = mSteps.findIndex((x) => x.id === row.dataset.id), s = mSteps[i];
       const mv = e.target.closest("[data-mv]");
       if (mv) {
-        const j = i + Number(mv.dataset.mv); if (j < 0 || j >= steps.length) return;
-        const list = steps.slice(); [list[i], list[j]] = [list[j], list[i]];
+        const j = i + Number(mv.dataset.mv); if (j < 0 || j >= mSteps.length) return;
+        const list = mSteps.slice(); [list[i], list[j]] = [list[j], list[i]];
         try {
           await Promise.all(list.map((x, k) => (x.sort_order !== k + 1 ? sb("journey_steps?id=eq." + x.id, "PATCH", { sort_order: k + 1 }) : null)));
-          list.forEach((x, k) => (x.sort_order = k + 1)); steps = list; renderSteps();
+          list.forEach((x, k) => (x.sort_order = k + 1)); mSteps = list; renderSteps();
         } catch (err) { toast("Error: " + err.message, "error"); }
       }
       if (e.target.closest("[data-del]"))
@@ -139,9 +209,10 @@
         });
     });
     $("oj-new-add").addEventListener("click", async () => {
+      if (!typeId) { toast("Add an order type first.", "error"); return; }
       const name = $("oj-new-name").value.trim(); if (!name) { toast("Enter a process name.", "error"); return; }
       try {
-        await sb("journey_steps", "POST", { name, description: $("oj-new-desc").value.trim() || null, sort_order: steps.reduce((m, x) => Math.max(m, x.sort_order || 0), 0) + 1 });
+        await sb("journey_steps", "POST", { name, order_type_id: typeId, description: $("oj-new-desc").value.trim() || null, sort_order: mSteps.reduce((m, x) => Math.max(m, x.sort_order || 0), 0) + 1 });
         $("oj-new-name").value = ""; $("oj-new-desc").value = ""; toast("Process added."); loadSteps();
       } catch (err) { toast("Error: " + err.message, "error"); }
     });
@@ -164,13 +235,25 @@
     <div class="toolbar"><div class="toolbar-left">
       <div class="enq-view-toggle" style="margin:0">
         <button class="enq-view-btn active" id="oj-v-orders">Confirmed Orders<span class="cnt" id="oj-c-orders"></span></button>
-        <button class="enq-view-btn" id="oj-v-enq">Enquiries to confirm<span class="cnt" id="oj-c-enq"></span></button></div>
+        <button class="enq-view-btn" id="oj-v-enq">Enquiries to confirm<span class="cnt" id="oj-c-enq"></span></button>
+        <button class="enq-view-btn" id="oj-v-all">All Enquiries</button></div>
       <input class="search-input" id="oj-search" placeholder="Search order, client, item..." />
       <select class="filter-select" id="oj-filter"><option value="">All orders</option><option value="in_progress">In the making</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select>
+      <select class="filter-select" id="oj-tfilter"><option value="">All order types</option></select>
     </div><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" id="oj-add-manual">＋ Add Order Manually</button><button class="btn btn-secondary" id="oj-refresh">↻ Refresh</button></span></div>
     <div class="table-wrap" id="oj-orders-wrap"><table><thead><tr><th>Order</th><th>Client</th><th>Pieces</th><th>Journey</th><th>Status</th><th>Expected</th><th></th></tr></thead><tbody id="oj-orders-body"></tbody></table></div>
-    <div class="table-wrap" id="oj-enq-wrap" style="display:none"><table><thead><tr><th>Enquiry</th><th>Customer</th><th>Pieces</th><th>Submitted</th><th>Member Lounge client</th><th></th></tr></thead><tbody id="oj-enq-body"></tbody></table></div>`;
+    <div class="table-wrap" id="oj-enq-wrap" style="display:none"><table><thead><tr><th>Enquiry</th><th>Customer</th><th>Pieces</th><th>Submitted</th><th>Member Lounge client</th><th></th></tr></thead><tbody id="oj-enq-body"></tbody></table></div>
+    <div id="oj-allenq-wrap" style="display:none"></div>`;
   app.appendChild(panel);
+
+  // The old "Enquiries" tab now lives inside this tab (view "All Enquiries"); its own button is hidden
+  const oldEnqBtn = tabs.querySelector('[data-tab="enquiries"]'), oldEnqPanel = document.getElementById("tab-enquiries");
+  if (oldEnqBtn && oldEnqPanel) {
+    const inner = oldEnqPanel.querySelector(".enquiries-panel");
+    if (inner) $("oj-allenq-wrap").appendChild(inner);
+    oldEnqBtn.style.display = "none";
+    oldEnqBtn.addEventListener("click", () => { setView("all"); btn.click(); });   // any old link / remembered tab lands here
+  }
 
   const mk = (html) => { const d = document.createElement("div"); d.className = "modal-overlay"; d.innerHTML = html; document.body.appendChild(d); d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("[data-close]")) { d.classList.remove("open"); if (d === manageModal) render(); } }); return d; };
   const confirmModal = mk(`<div class="modal" style="max-width:700px"><div class="modal-header"><h2>Confirm as Order</h2><button class="modal-close" data-close>×</button></div><div class="modal-body" id="oj-cf-body"></div><div class="modal-footer"><button class="btn btn-secondary" data-close>Cancel</button><button class="btn btn-primary" id="oj-cf-save">Confirm Order</button></div></div>`);
@@ -184,9 +267,11 @@
   $("oj-refresh").addEventListener("click", load);
   $("oj-search").addEventListener("input", render);
   $("oj-filter").addEventListener("change", render);
-  const setView = (v) => { view = v; $("oj-v-orders").classList.toggle("active", v === "orders"); $("oj-v-enq").classList.toggle("active", v === "enq"); render(); };
+  const setView = (v) => { view = v; ["orders", "enq", "all"].forEach((k) => $("oj-v-" + k).classList.toggle("active", v === k)); render(); };
   $("oj-v-orders").addEventListener("click", () => setView("orders"));
   $("oj-v-enq").addEventListener("click", () => setView("enq"));
+  $("oj-v-all").addEventListener("click", () => setView("all"));
+  $("oj-tfilter").addEventListener("change", render);
 
   async function load() {
     try {
@@ -195,6 +280,10 @@
         sb("lounge_clients?select=id,member_code,full_name,email,status,invite_sent_at&order=member_code.asc"),
       ]);
       orders = o || []; clients = c || [];
+      try { await loadTypes(); } catch (e) { types = []; }
+      const tv = $("oj-tfilter").value;
+      $("oj-tfilter").innerHTML = '<option value="">All order types</option>' + types.map((t) => `<option value="${t.id}">${esc(t.name)}</option>`).join("");
+      $("oj-tfilter").value = tv;
       if (typeof allEnquiries !== "undefined" && !allEnquiries.length && typeof loadEnquiries === "function") await loadEnquiries();
       render();
     } catch (e) {
@@ -207,18 +296,20 @@
   const piecesText = (items) => (Array.isArray(items) && items.length ? items.slice(0, 3).map((i) => `${i.name || "Untitled"} ×${Math.max(1, parseInt(i.qty, 10) || 1)}`).join(" • ") + (items.length > 3 ? " • …" : "") : "—");
 
   function render() {
-    const q = $("oj-search").value.trim().toLowerCase(), sf = $("oj-filter").value, pend = pending();
+    const q = $("oj-search").value.trim().toLowerCase(), sf = $("oj-filter").value, tf = $("oj-tfilter").value, pend = pending();
     $("oj-c-orders").textContent = orders.length ? " " + orders.length : ""; $("oj-c-enq").textContent = pend.length ? " " + pend.length : "";
     $("oj-orders-wrap").style.display = view === "orders" ? "" : "none"; $("oj-enq-wrap").style.display = view === "enq" ? "" : "none";
-    $("oj-filter").style.display = view === "orders" ? "" : "none";
+    $("oj-allenq-wrap").style.display = view === "all" ? "" : "none";
+    $("oj-filter").style.display = view === "orders" ? "" : "none"; $("oj-tfilter").style.display = view === "orders" ? "" : "none";
+    $("oj-search").style.display = view === "all" ? "none" : "";
     const rows = orders.filter((o) => {
       const c = clientOf(o.client_id) || {};
-      const hay = [o.order_no, o.title, c.full_name, c.email, c.member_code].filter(Boolean).join(" ").toLowerCase();
-      return (!sf || o.status === sf) && (!q || hay.includes(q));
+      const hay = [o.order_no, o.order_type, o.title, c.full_name, c.email, c.member_code].filter(Boolean).join(" ").toLowerCase();
+      return (!sf || o.status === sf) && (!tf || o.order_type_id === tf) && (!q || hay.includes(q));
     });
     $("oj-orders-body").innerHTML = rows.length ? rows.map((o) => {
       const c = clientOf(o.client_id) || {}, p = progress(o);
-      return `<tr><td><span class="oj-no">${esc(o.order_no)}</span><div class="oj-note">${esc(fmtD(o.created_at))}</div></td>
+      return `<tr><td><span class="oj-no">${esc(o.order_no)}</span><div class="oj-note">${esc(fmtD(o.created_at))}</div>${o.order_type ? `<div class="oj-note">${esc(o.order_type)}</div>` : ""}</td>
         <td>${esc(c.full_name || c.email || "—")}<div class="oj-note">${esc(c.member_code || "")}</div></td>
         <td style="max-width:240px"><div class="oj-note">${esc(o.title || piecesText(o.items))}</div></td>
         <td style="min-width:130px"><div class="oj-bar"><i style="width:${p.pct}%"></i></div><div class="oj-note" style="margin-top:4px">${p.done} of ${p.total} steps</div></td>
@@ -259,7 +350,11 @@
   let cfEnquiry = null;
   async function openConfirm2(id) {
     cfEnquiry = allEnquiries.find((x) => String(x.id) === String(id)); if (!cfEnquiry) return;
-    try { steps = await sb("journey_steps?select=*&is_active=eq.true&order=sort_order.asc"); } catch (e) { toast("Could not load processes: " + e.message, "error"); return; }
+    try {
+      if (!types.length) await loadTypes();
+      if (!types.some((t) => t.is_active)) { toast("Add an order type under Masters → Order Journey first.", "error"); return; }
+      steps = await stepsForType(types.find((t) => t.is_active).id, true);
+    } catch (e) { toast("Could not load order types. Has member-lounge-order-types.sql been run? (" + e.message + ")", "error"); return; }
     const m = matchClient(cfEnquiry), usable = clients.filter((c) => c.status !== "suspended");
     $("oj-cf-body").innerHTML = `
       <div class="oj-grid">
@@ -270,15 +365,17 @@
             : !m ? `<div class="oj-warn">This enquiry has no valid email address. Choose the right client above, or add this person first under <b>Member Lounge → Add Client</b>.</div>`
             : (m.status === "invited" && !m.invite_sent_at) ? `<div class="oj-note" style="margin-top:6px">This client has not been invited yet — the <b>Member Lounge invite is emailed automatically</b> when you confirm.</div>`
             : `<div class="oj-note" style="margin-top:6px">Existing Member Lounge client — no new invite is needed.</div>`}</div>
+        <div><label>Order type</label><select id="oj-cf-type">${typeOptions()}</select></div>
+        <div><label>Order number</label><input id="oj-cf-no" placeholder="Type one, or leave empty for automatic" /></div>
         <div class="full"><label>Order title (shown to the client)</label><input id="oj-cf-title" value="${esc(typeof formatEnquiryItems === "function" ? formatEnquiryItems(cfEnquiry.items) : piecesText(cfEnquiry.items))}" /></div>
         <div><label>Expected delivery</label><input type="date" id="oj-cf-date" /></div>
         <div></div>
         <div class="full"><label>Message to the client (optional)</label><textarea id="oj-cf-note" rows="2" placeholder="A personal line shown at the top of their order"></textarea></div>
       </div>
       <div class="oj-h3">Processes for this order</div>
-      <div class="oj-checks">${steps.length ? steps.map((s) => `<label><input type="checkbox" value="${s.id}" checked /><span><b>${esc(s.name)}</b>${s.description ? `<br><span class="oj-note">${esc(s.description)}</span>` : ""}</span></label>`).join("") : `<div class="oj-warn">No active processes yet. Add them under Masters → Order Journey first.</div>`}</div>
+      <div class="oj-checks" id="oj-cf-checks">${checksHtml(steps)}</div>
       <div class="oj-note" style="margin-top:8px">Untick any that do not apply. You can add or reorder processes later.</div>`;
-    confirmModal.classList.add("open");
+    wireType("oj-cf-type", "oj-cf-checks"); confirmModal.classList.add("open");
   }
   $("oj-cf-save").addEventListener("click", async () => {
     let client_id = $("oj-cf-client").value; if (!client_id) { toast("Choose the client who owns this order.", "error"); return; }
@@ -304,7 +401,7 @@
         const c = clientOf(client_id); if (c && c.status === "invited" && !c.invite_sent_at) inviteId = client_id;
       }
       const res = await sb("lounge_orders", "POST", {
-        client_id, enquiry_id: cfEnquiry.id, title: $("oj-cf-title").value.trim() || null, items: snapshotItems(cfEnquiry.items),
+        client_id, enquiry_id: cfEnquiry.id, ...orderMeta("oj-cf-type", "oj-cf-no"), title: $("oj-cf-title").value.trim() || null, items: snapshotItems(cfEnquiry.items),
         client_note: $("oj-cf-note").value.trim() || null, expected_delivery: $("oj-cf-date").value || null,
       });
       order = res[0];
@@ -318,7 +415,7 @@
       await load(); setView("orders"); openManage(order.id);
     } catch (e) {
       if (order) { try { await sb("lounge_orders?id=eq." + order.id, "DELETE"); } catch (x) {} }
-      toast(/23505|duplicate/i.test(e.message) ? "This enquiry has already been confirmed as an order." : "Error: " + e.message, "error");
+      toast(dupMsg(e, true), "error");
     } finally { b.disabled = false; b.textContent = "Confirm Order"; }
   });
 
@@ -339,7 +436,11 @@
     }
   }
   $("oj-add-manual").addEventListener("click", async () => {
-    try { steps = await sb("journey_steps?select=*&is_active=eq.true&order=sort_order.asc"); } catch (e) { toast("Could not load processes: " + e.message, "error"); return; }
+    try {
+      if (!types.length) await loadTypes();
+      if (!types.some((t) => t.is_active)) { toast("Add an order type under Masters → Order Journey first.", "error"); return; }
+      steps = await stepsForType(types.find((t) => t.is_active).id, true);
+    } catch (e) { toast("Could not load order types. Has member-lounge-order-types.sql been run? (" + e.message + ")", "error"); return; }
     if (!clients.length) { try { clients = await sb("lounge_clients?select=id,member_code,full_name,email,status,invite_sent_at&order=member_code.asc"); } catch (e) {} }
     const usable = clients.filter((c) => c.status !== "suspended");
     $("oj-ad-body").innerHTML = `
@@ -353,17 +454,19 @@
           <div class="full oj-note">A Member Lounge client is created with every section on and the <b>invite is emailed</b> when you confirm.</div></div></div>
         <div class="full"><label>Pieces in this order</label><div id="oj-ad-items">${itemRow()}</div>
           <button type="button" class="btn btn-secondary btn-sm" id="oj-ad-more">＋ Add another piece</button></div>
+        <div><label>Order type</label><select id="oj-ad-type">${typeOptions()}</select></div>
+        <div><label>Order number</label><input id="oj-ad-no" placeholder="Type one, or leave empty for automatic" /></div>
         <div class="full"><label>Order title (shown to the client — optional, pieces are used if left empty)</label><input id="oj-ad-title" /></div>
         <div><label>Expected delivery</label><input type="date" id="oj-ad-date" /></div><div></div>
         <div class="full"><label>Message to the client (optional)</label><textarea id="oj-ad-note" rows="2" placeholder="A personal line shown at the top of their order"></textarea></div>
       </div>
       <div class="oj-h3">Processes for this order</div>
-      <div class="oj-checks">${steps.length ? steps.map((s) => `<label><input type="checkbox" value="${s.id}" checked /><span><b>${esc(s.name)}</b>${s.description ? `<br><span class="oj-note">${esc(s.description)}</span>` : ""}</span></label>`).join("") : `<div class="oj-warn">No active processes yet. Add them under Masters → Order Journey first.</div>`}</div>
+      <div class="oj-checks" id="oj-ad-checks">${checksHtml(steps)}</div>
       <div class="oj-note" style="margin-top:8px">Untick any that do not apply. You can add or reorder processes later.</div>`;
     $("oj-ad-client").addEventListener("change", (e) => { $("oj-ad-new").style.display = e.target.value === "__new__" ? "" : "none"; });
     $("oj-ad-more").addEventListener("click", () => $("oj-ad-items").insertAdjacentHTML("beforeend", itemRow()));
     $("oj-ad-items").addEventListener("click", (e) => { const rm = e.target.closest("[data-rm]"); if (rm && $("oj-ad-items").children.length > 1) rm.closest(".oj-irow").remove(); });
-    addModal.classList.add("open");
+    wireType("oj-ad-type", "oj-ad-checks"); addModal.classList.add("open");
   });
   $("oj-ad-save").addEventListener("click", async () => {
     const sel = $("oj-ad-client").value; if (!sel) { toast("Choose the client who owns this order.", "error"); return; }
@@ -384,7 +487,7 @@
       if (sel === "__new__") { const r = await makeClient(nEmail, nName || nEmail.split("@")[0], nPhone); client_id = r.id; if (r.invite) inviteId = r.id; }
       else { const c = clientOf(sel); if (c && c.status === "invited" && !c.invite_sent_at) inviteId = sel; }
       const res = await sb("lounge_orders", "POST", {
-        client_id, title: $("oj-ad-title").value.trim() || items.map((i) => i.name + (i.qty > 1 ? " ×" + i.qty : "")).join(", "), items,
+        client_id, ...orderMeta("oj-ad-type", "oj-ad-no"), title: $("oj-ad-title").value.trim() || items.map((i) => i.name + (i.qty > 1 ? " ×" + i.qty : "")).join(", "), items,
         client_note: $("oj-ad-note").value.trim() || null, expected_delivery: $("oj-ad-date").value || null,
       });
       order = res[0];
@@ -398,7 +501,7 @@
       await load(); setView("orders"); openManage(order.id);
     } catch (e) {
       if (order) { try { await sb("lounge_orders?id=eq." + order.id, "DELETE"); } catch (x) {} }
-      toast("Error: " + e.message, "error");
+      toast(dupMsg(e), "error");
     } finally { b.disabled = false; b.textContent = "Confirm Order"; }
   });
 
@@ -407,7 +510,7 @@
     try {
       const r = await sb("lounge_orders?id=eq." + id + "&select=*,steps:lounge_order_steps(*)"); current = r[0];
       if (!current) return; current.steps = (current.steps || []).sort(byOrder);
-      if (!steps.length) steps = await sb("journey_steps?select=*&order=sort_order.asc");
+      steps = current.order_type_id ? await stepsForType(current.order_type_id) : await sb("journey_steps?select=*&order=sort_order.asc,created_at.asc");
       renderManage(); manageModal.classList.add("open");
     } catch (e) { toast("Error: " + e.message, "error"); }
   }
@@ -436,6 +539,8 @@
         <input id="oj-addname" placeholder="Custom process name" style="display:none" /><button class="btn btn-secondary" id="oj-addbtn">+ Add to this order</button></div>
       <div class="oj-h3">Order details</div>
       <div class="oj-grid">
+        <div><label>Order number</label><input id="oj-d-no" value="${esc(o.order_no)}" /></div>
+        <div><label>Order type</label><div class="oj-note" style="padding:9px 0;font-size:13px;color:var(--text)">${esc(o.order_type || "—")}</div></div>
         <div class="full"><label>Title (shown to the client)</label><input id="oj-d-title" value="${esc(o.title || "")}" /></div>
         <div><label>Order status</label><select id="oj-d-status">${Object.entries(ORDER_LABEL).map(([k, v]) => `<option value="${k}" ${o.status === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>
         <div><label>Expected delivery</label><input type="date" id="oj-d-date" value="${esc(o.expected_delivery || "")}" /></div>
@@ -487,7 +592,7 @@
         renderManage(); toast("Process added.");
       }
       if (e.target.id === "oj-d-save") {
-        await patchOrder({ title: $("oj-d-title").value.trim() || null, status: $("oj-d-status").value, expected_delivery: $("oj-d-date").value || null,
+        await patchOrder({ order_no: $("oj-d-no").value.trim() || current.order_no, title: $("oj-d-title").value.trim() || null, status: $("oj-d-status").value, expected_delivery: $("oj-d-date").value || null,
           courier: $("oj-d-courier").value.trim() || null, tracking_no: $("oj-d-track").value.trim() || null, client_note: $("oj-d-note").value.trim() || null,
           completed_at: $("oj-d-status").value === "completed" ? current.completed_at || new Date().toISOString() : null });
         renderManage(); toast("Details saved.");
@@ -496,6 +601,6 @@
         openConfirm(`Delete order ${current.order_no} completely? The client will no longer see it, and the enquiry can be confirmed again.`, async () => {
           try { await sb("lounge_orders?id=eq." + current.id, "DELETE"); manageModal.classList.remove("open"); toast("Order deleted."); load(); } catch (err) { toast("Error: " + err.message, "error"); }
         });
-    } catch (err) { toast("Error: " + err.message, "error"); }
+    } catch (err) { toast(dupMsg(err), "error"); }
   });
 })();
