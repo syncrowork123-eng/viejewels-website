@@ -160,14 +160,14 @@
   panel.innerHTML = `
     <div class="oj-head"><div class="sm-eyebrow">Order Journey</div>
       <h2 class="sm-title">Every piece, <em>from creation to delivery</em></h2>
-      <p class="oj-sub">Confirm an enquiry as an order for a Member Lounge client, choose its processes, then mark each one as the work progresses. The client sees only their own orders, in their Member Lounge.</p></div>
+      <p class="oj-sub">Confirm an enquiry as an order — or add an order manually when it did not come through an enquiry — choose its processes, then mark each one as the work progresses. The client sees only their own orders, in their Member Lounge.</p></div>
     <div class="toolbar"><div class="toolbar-left">
       <div class="enq-view-toggle" style="margin:0">
         <button class="enq-view-btn active" id="oj-v-orders">Confirmed Orders<span class="cnt" id="oj-c-orders"></span></button>
         <button class="enq-view-btn" id="oj-v-enq">Enquiries to confirm<span class="cnt" id="oj-c-enq"></span></button></div>
       <input class="search-input" id="oj-search" placeholder="Search order, client, item..." />
       <select class="filter-select" id="oj-filter"><option value="">All orders</option><option value="in_progress">In the making</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select>
-    </div><button class="btn btn-secondary" id="oj-refresh">↻ Refresh</button></div>
+    </div><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" id="oj-add-manual">＋ Add Order Manually</button><button class="btn btn-secondary" id="oj-refresh">↻ Refresh</button></span></div>
     <div class="table-wrap" id="oj-orders-wrap"><table><thead><tr><th>Order</th><th>Client</th><th>Pieces</th><th>Journey</th><th>Status</th><th>Expected</th><th></th></tr></thead><tbody id="oj-orders-body"></tbody></table></div>
     <div class="table-wrap" id="oj-enq-wrap" style="display:none"><table><thead><tr><th>Enquiry</th><th>Customer</th><th>Pieces</th><th>Submitted</th><th>Member Lounge client</th><th></th></tr></thead><tbody id="oj-enq-body"></tbody></table></div>`;
   app.appendChild(panel);
@@ -225,7 +225,7 @@
         <td><span class="oj-pill s-${esc(o.status)}">${esc(ORDER_LABEL[o.status] || o.status)}</span></td>
         <td class="oj-note">${esc(fmtD(o.expected_delivery))}</td>
         <td><button class="btn btn-primary btn-sm" data-manage="${o.id}">Manage</button></td></tr>`;
-    }).join("") : `<tr><td colspan="7" class="state-msg">No orders yet. Open <b>Enquiries to confirm</b> to create the first.</td></tr>`;
+    }).join("") : `<tr><td colspan="7" class="state-msg">No orders yet. Open <b>Enquiries to confirm</b>, or use <b>Add Order Manually</b>, to create the first.</td></tr>`;
     const ev = pend.filter((r) => !q || [r.full_name, r.email, r.phone, piecesText(r.items), r.id].join(" ").toLowerCase().includes(q));
     $("oj-enq-body").innerHTML = ev.length ? ev.map((r) => {
       const m = matchClient(r);
@@ -319,6 +319,86 @@
     } catch (e) {
       if (order) { try { await sb("lounge_orders?id=eq." + order.id, "DELETE"); } catch (x) {} }
       toast(/23505|duplicate/i.test(e.message) ? "This enquiry has already been confirmed as an order." : "Error: " + e.message, "error");
+    } finally { b.disabled = false; b.textContent = "Confirm Order"; }
+  });
+
+  // ── Add an order manually (no enquiry needed) ──
+  const addModal = mk(`<div class="modal" style="max-width:720px"><div class="modal-header"><h2>Add Order Manually</h2><button class="modal-close" data-close>×</button></div><div class="modal-body" id="oj-ad-body"></div><div class="modal-footer"><button class="btn btn-secondary" data-close>Cancel</button><button class="btn btn-primary" id="oj-ad-save">Confirm Order</button></div></div>`);
+  const itemRow = () => `<div class="oj-irow" style="display:grid;grid-template-columns:2fr 1fr 70px 34px;gap:8px;margin-bottom:8px;align-items:center">
+      <input data-i="name" placeholder="Piece, e.g. Solitaire ring" /><input data-i="sku" placeholder="Code (optional)" /><input data-i="qty" type="number" min="1" value="1" title="Quantity" /><button type="button" class="oj-x" data-rm title="Remove">✕</button></div>`;
+  // Create (or find) a Member Lounge client from typed details; says whether an invite should go out
+  async function makeClient(email, full_name, phone) {
+    try {
+      const made = await sb("lounge_clients", "POST", { email, full_name, phone: phone || null, status: "invited", sections: ["private", "orders", "enquiries"] });
+      return { id: made[0].id, invite: true };
+    } catch (e) {
+      if (!/23505|duplicate/i.test(e.message)) throw e;
+      const ex = await sb("lounge_clients?select=id,status,invite_sent_at&email=eq." + encodeURIComponent(email));
+      if (!ex[0]) throw e;
+      return { id: ex[0].id, invite: ex[0].status === "invited" && !ex[0].invite_sent_at };
+    }
+  }
+  $("oj-add-manual").addEventListener("click", async () => {
+    try { steps = await sb("journey_steps?select=*&is_active=eq.true&order=sort_order.asc"); } catch (e) { toast("Could not load processes: " + e.message, "error"); return; }
+    if (!clients.length) { try { clients = await sb("lounge_clients?select=id,member_code,full_name,email,status,invite_sent_at&order=member_code.asc"); } catch (e) {} }
+    const usable = clients.filter((c) => c.status !== "suspended");
+    $("oj-ad-body").innerHTML = `
+      <div class="oj-grid">
+        <div class="full"><label>Member Lounge client who owns this order</label>
+          <select id="oj-ad-client"><option value="">— Choose a client —</option><option value="__new__">＋ New client (they will be invited automatically)</option>${usable.map((c) => `<option value="${c.id}">${esc(c.member_code)} · ${esc(c.full_name || c.email)} (${esc(c.email)})</option>`).join("")}</select></div>
+        <div class="full" id="oj-ad-new" style="display:none"><div class="oj-grid">
+          <div><label>Client name</label><input id="oj-ad-nname" placeholder="Full name" /></div>
+          <div><label>Email (they sign in with this)</label><input id="oj-ad-nemail" type="email" placeholder="name@example.com" /></div>
+          <div><label>Phone (optional)</label><input id="oj-ad-nphone" /></div><div></div>
+          <div class="full oj-note">A Member Lounge client is created with every section on and the <b>invite is emailed</b> when you confirm.</div></div></div>
+        <div class="full"><label>Pieces in this order</label><div id="oj-ad-items">${itemRow()}</div>
+          <button type="button" class="btn btn-secondary btn-sm" id="oj-ad-more">＋ Add another piece</button></div>
+        <div class="full"><label>Order title (shown to the client — optional, pieces are used if left empty)</label><input id="oj-ad-title" /></div>
+        <div><label>Expected delivery</label><input type="date" id="oj-ad-date" /></div><div></div>
+        <div class="full"><label>Message to the client (optional)</label><textarea id="oj-ad-note" rows="2" placeholder="A personal line shown at the top of their order"></textarea></div>
+      </div>
+      <div class="oj-h3">Processes for this order</div>
+      <div class="oj-checks">${steps.length ? steps.map((s) => `<label><input type="checkbox" value="${s.id}" checked /><span><b>${esc(s.name)}</b>${s.description ? `<br><span class="oj-note">${esc(s.description)}</span>` : ""}</span></label>`).join("") : `<div class="oj-warn">No active processes yet. Add them under Masters → Order Journey first.</div>`}</div>
+      <div class="oj-note" style="margin-top:8px">Untick any that do not apply. You can add or reorder processes later.</div>`;
+    $("oj-ad-client").addEventListener("change", (e) => { $("oj-ad-new").style.display = e.target.value === "__new__" ? "" : "none"; });
+    $("oj-ad-more").addEventListener("click", () => $("oj-ad-items").insertAdjacentHTML("beforeend", itemRow()));
+    $("oj-ad-items").addEventListener("click", (e) => { const rm = e.target.closest("[data-rm]"); if (rm && $("oj-ad-items").children.length > 1) rm.closest(".oj-irow").remove(); });
+    addModal.classList.add("open");
+  });
+  $("oj-ad-save").addEventListener("click", async () => {
+    const sel = $("oj-ad-client").value; if (!sel) { toast("Choose the client who owns this order.", "error"); return; }
+    const items = [...$("oj-ad-items").querySelectorAll(".oj-irow")].map((r) => ({
+      name: r.querySelector('[data-i="name"]').value.trim(), sku: r.querySelector('[data-i="sku"]').value.trim() || null,
+      qty: Math.max(1, parseInt(r.querySelector('[data-i="qty"]').value, 10) || 1), image: null })).filter((i) => i.name);
+    if (!items.length) { toast("Add at least one piece.", "error"); return; }
+    const chosen = steps.filter((s) => $("oj-ad-body").querySelector(`input[type=checkbox][value="${s.id}"]`)?.checked);
+    if (!chosen.length) { toast("Tick at least one process.", "error"); return; }
+    let nName = "", nEmail = "", nPhone = "";
+    if (sel === "__new__") {
+      nName = $("oj-ad-nname").value.trim(); nEmail = $("oj-ad-nemail").value.trim().toLowerCase(); nPhone = $("oj-ad-nphone").value.trim();
+      if (!validEmail(nEmail)) { toast("Enter the new client's email address.", "error"); return; }
+    }
+    const b = $("oj-ad-save"); b.disabled = true; b.textContent = "Confirming…";
+    let order = null, client_id = sel, inviteId = null;
+    try {
+      if (sel === "__new__") { const r = await makeClient(nEmail, nName || nEmail.split("@")[0], nPhone); client_id = r.id; if (r.invite) inviteId = r.id; }
+      else { const c = clientOf(sel); if (c && c.status === "invited" && !c.invite_sent_at) inviteId = sel; }
+      const res = await sb("lounge_orders", "POST", {
+        client_id, title: $("oj-ad-title").value.trim() || items.map((i) => i.name + (i.qty > 1 ? " ×" + i.qty : "")).join(", "), items,
+        client_note: $("oj-ad-note").value.trim() || null, expected_delivery: $("oj-ad-date").value || null,
+      });
+      order = res[0];
+      await sb("lounge_order_steps", "POST", chosen.map((s, i) => ({ order_id: order.id, step_name: s.name, step_description: s.description, sort_order: i + 1 })));
+      let inviteNote = "";
+      if (inviteId) {
+        try { inviteNote = " Member Lounge invite emailed to " + (await sendInvite(inviteId)) + "."; }
+        catch (x) { toast("Order confirmed, but the invite could not be emailed (" + x.message + "). Send it from Member Lounge → Invite.", "error"); }
+      }
+      toast("Order " + order.order_no + " confirmed." + inviteNote); addModal.classList.remove("open");
+      await load(); setView("orders"); openManage(order.id);
+    } catch (e) {
+      if (order) { try { await sb("lounge_orders?id=eq." + order.id, "DELETE"); } catch (x) {} }
+      toast("Error: " + e.message, "error");
     } finally { b.disabled = false; b.textContent = "Confirm Order"; }
   });
 
