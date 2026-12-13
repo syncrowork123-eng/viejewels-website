@@ -288,6 +288,29 @@ const PRODUCT_SELECT_DETAIL =
   ",product_set_links!product_set_links_product_id_fkey(linked_product:products!product_set_links_linked_product_id_fkey(id,name,slug,sku,price,currency,is_active,product_media(url,is_primary,sort_order,metal_color)))";
 
 let _allProducts = null;
+
+// Designs that belong to the signed-in Member Lounge client only: ones assigned to them personally,
+// plus ones assigned to any client group they are in. The database decides (RPC lounge_my_product_ids);
+// anyone else — signed out, or signed in as somebody else — simply never receives these rows.
+async function getMyExclusiveProducts() {
+  const auth = typeof vjAuth === "function" ? vjAuth() : null;
+  if (!auth) return [];
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/lounge_my_product_ids`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + auth.access_token, "Content-Type": "application/json" },
+      body: "{}",
+    });
+    if (!res.ok) return [];
+    const ids = (await res.json()).filter((x) => /^[\w-]+$/.test(String(x)));
+    if (!ids.length) return [];
+    return await sbGet(`products?select=${PRODUCT_SELECT}&is_active=eq.true&id=in.(${ids.join(",")})`, true);
+  } catch (e) {
+    console.warn("Exclusive designs unavailable:", e.message);
+    return [];
+  }
+}
+
 async function getAllProducts() {
   if (_allProducts) return _allProducts;
   try {
@@ -300,6 +323,13 @@ async function getAllProducts() {
       _allProducts = await sbGet(
         `products?select=${PRODUCT_SELECT}&is_active=eq.true&order=sort_order.asc,name.asc`
       );
+    }
+    // A signed-in member also sees their own exclusive designs alongside everything else in Collections
+    const mine = await getMyExclusiveProducts();
+    if (mine.length) {
+      const have = new Set(_allProducts.map((p) => String(p.id)));
+      mine.forEach((p) => { if (!have.has(String(p.id))) { p._exclusive = true; _allProducts.push(p); } });
+      _allProducts.sort((a, b) => ((a.sort_order || 0) - (b.sort_order || 0)) || String(a.name || "").localeCompare(String(b.name || "")));
     }
   } catch (e) {
     console.error("Failed to load products", e);
