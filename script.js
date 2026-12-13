@@ -1,3 +1,14 @@
+/* Typography for the whole website: Inter everywhere, never italic.
+   (Every page loads this file. For zero flash on load, the same rules can also be pasted into styles.css.) */
+(function () {
+  if (document.getElementById("vj-inter")) return;
+  const st = document.createElement("style"); st.id = "vj-inter";
+  st.textContent =
+    "@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:local('Inter'),url('/fonts/InterVariable.woff2') format('woff2')}" +
+    "*,*::before,*::after{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif !important;font-style:normal !important}";
+  (document.head || document.documentElement).appendChild(st);
+})();
+
 /* Vie Jewels — Frontend <-> Supabase connector
    Powers: index.html, collections.html, product.html
    Reads the same Supabase tables that admin.html writes to.
