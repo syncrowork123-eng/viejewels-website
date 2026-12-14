@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile | Vie Jewels</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .pp-page{max-width:1080px;margin:0 auto;padding:10px 20px 70px}
+    #pp-loading{text-align:center;color:#8a7f69;font-size:13px;padding:90px 0}
+    #pp-guest,#pp-app{display:none}
+    .pp-box{max-width:560px;margin:40px auto;text-align:center;border:1px solid #e3d9c2;border-radius:10px;background:#fff;padding:36px 28px}
+    .pp-box h2{font-family:var(--font-display);font-size:16px;font-weight:400;letter-spacing:.16em;text-transform:uppercase;margin:0 0 12px}
+    .pp-box p{font-size:13px;color:#6f6a60;line-height:1.8;margin:0 0 18px}
+    .pp-links{margin-top:14px;font-size:12px;display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+    .pp-links a,.pp-links button{background:none;border:0;padding:0;font:inherit;color:#8f7236;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="top-strip">
+      <span>Vie Jewels</span>
+      <span>Fine Jewelry • Diamonds • Bespoke Designs</span>
+    </div>
+    <nav class="main-nav">
+      <a class="brand" href="index.html"><img src="/assets/logo.svg" alt="Vie Jewels" /></a>
+      <div class="nav-links">
+        <a href="collections.html">Collections</a>
+        <a href="knowledge-lounge.html">Knowledge Lounge</a>
+        <a href="contact.html">Contact Us</a>
+      </div>
+      <div class="nav-icons">
+        <a href="cart.html" aria-label="Shopping Cart">🛒 <span class="nav-badge" data-cart-count style="display:none"></span></a>
+        <a href="account.html" aria-label="My Account">◎</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <p class="eyebrow">My Profile</p>
+      <h1 id="pp-title">Your Profile</h1>
+      <p id="pp-sub">Your details, as we hold them.</p>
+      <div class="pp-links"><a href="member-lounge.html" id="pp-lounge" style="display:none">Open my Member Lounge &rarr;</a><button type="button" id="pp-out" style="display:none">Sign out</button></div>
+    </section>
+
+    <div class="pp-page">
+      <div id="pp-loading">Opening your profile&hellip;</div>
+      <div class="pp-box" id="pp-guest">
+        <h2>Please Sign In</h2>
+        <p>Sign in to view and update your profile, or create an account if you are new to Vie Jewels.</p>
+        <a class="primary-btn" href="register.html?redirect=profile.html">Sign In / Create Account</a>
+      </div>
+      <div id="pp-app"><div id="pp-host"></div></div>
+    </div>
+  </main>
+
+  <footer id="contact" class="site-footer">
+    <div>
+      <h2>VIE JEWELS</h2>
+      <p>Jewels for life</p>
+    </div>
+    <div>
+      <h3>Contact Us</h3>
+      <p>Email: hello@viejewels.com</p>
+      <p>Website: www.viejewels.com</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="member-profile.js"></script>
+  <script>
+  /* My Profile for every signed-in client. Same design and behaviour as Member Lounge → My Profile (member-profile.js).
+     If the client is also a Member Lounge member, their Member ID and a link to the lounge are shown as well. */
+  (async function () {
+    const $ = (id) => document.getElementById(id);
+    const show = (id) => ["pp-loading", "pp-guest", "pp-app"].forEach((x) => { $(x).style.display = x === id ? "block" : "none"; });
+    const signOut = () => { localStorage.removeItem("vj_auth"); location.href = "index.html"; };
+    $("pp-out").addEventListener("click", signOut);
+
+    async function currentAuth() {
+      const a = vjAuth(); if (a) return a;
+      let r = null; try { r = JSON.parse(localStorage.getItem("vj_auth") || "null"); } catch (e) {}
+      if (r && r.refresh_token) {
+        try {
+          const res = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", {
+            method: "POST", headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: r.refresh_token }) });
+          const d = await res.json();
+          if (res.ok && d.access_token) { localStorage.setItem("vj_auth", JSON.stringify({ access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at, user: d.user })); return vjAuth(); }
+        } catch (e) {}
+      }
+      if (r) localStorage.removeItem("vj_auth");
+      return null;
+    }
+
+    const auth = await currentAuth();
+    if (!auth) { show("pp-guest"); return; }
+
+    // Is this client also in the Member Lounge? (optional — the profile works either way)
+    let me = null;
+    try {
+      const r = await fetch(SUPABASE_URL + "/rest/v1/rpc/lounge_me", { method: "POST",
+        headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + auth.access_token, "Content-Type": "application/json" }, body: "{}" });
+      if (r.ok) { const rows = await r.json(); me = rows[0] || null; }
+    } catch (e) {}
+
+    const meta = (auth.user && auth.user.user_metadata) || {};
+    const first = ((meta.full_name || (me && me.full_name) || "").trim().split(/\s+/)[0]) || "";
+    $("pp-title").textContent = first ? first + "\u2019s Profile" : "Your Profile";
+    if (me) $("pp-lounge").style.display = "";
+    $("pp-out").style.display = "";
+    show("pp-app");
+    VJProfile.mount($("pp-host"), { me, onSignOut: signOut,
+      onNameChange: (n) => { $("pp-title").textContent = n.trim().split(/\s+/)[0] + "\u2019s Profile"; } });
+  })();
+  </script>
+</body>
+</html>
