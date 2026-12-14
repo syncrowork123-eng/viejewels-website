@@ -1,3 +1,11 @@
+/* The profile icon (top right of every page) opens My Profile — the same profile as Member Lounge → My Profile. */
+(function () {
+  const point = () => document.querySelectorAll('.nav-icons a[href="account.html"], a[href="account.html"][aria-label="My Account"]').forEach((a) => {
+    a.setAttribute("href", "profile.html"); a.setAttribute("aria-label", "My Profile"); a.setAttribute("title", "My Profile");
+  });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", point); else point();
+})();
+
 /* Typography for the whole website: Inter everywhere, never italic.
    (Every page loads this file. For zero flash on load, the same rules can also be pasted into styles.css.) */
 (function () {
