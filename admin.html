@@ -3883,8 +3883,9 @@ function ceRenderStones(){
   const sel=(i,f,list,v)=>`<select class="ce-in" onchange="ceStoneChange(${i},'${f}',this.value)">${ceOpts(list,v)}</select>`;
   document.getElementById("ce-body").innerHTML=
     (rows.length?`<div class="ce-lbls" style="grid-template-columns:${cols}"><span>Stone type</span><span>Setting</span><span>Shape</span><span>PCS</span><span>Length mm</span><span>Width mm</span><span></span></div>`:"")
-    +(rows.length?rows.map((r,i)=>`<div class="ce-row ce-stone">${sel(i,"stone_type",types,r.stone_type)}${sel(i,"setting_type",settings,r.setting_type)}${sel(i,"shape",shapes,r.shape)}${inp(i,"pcs",r.pcs,"0")}${inp(i,"length_mm",r.length_mm,"0.00")}${inp(i,"width_mm",r.width_mm,"0.00","ce-st-w-"+i)}<button type="button" class="ce-x" onclick="ceRowRemove(${i})" title="Remove">×</button></div>`).join(""):`<div class="ce-empty">No stone rows yet.</div>`)
+    +(rows.length?rows.map((r,i)=>`<div class="ce-row ce-stone">${sel(i,"stone_type",types,r.stone_type)}${sel(i,"setting_type",settings,r.setting_type)}${sel(i,"shape",shapes,r.shape)}${inp(i,"pcs",r.pcs,"0")}${szcField("c","length_mm",r.length_mm,i,"ce-in","")}${szcField("c","width_mm",r.width_mm,i,"ce-in","")}<button type="button" class="ce-x" onclick="ceRowRemove(${i})" title="Remove">×</button></div>`).join(""):`<div class="ce-empty">No stone rows yet.</div>`)
     +`<button type="button" class="btn btn-secondary btn-sm" onclick="ceRowAdd()">+ Add stone row</button>`;
+  try{ szcFlagAll('c'); }catch(e){}
   cePosition();
 }
 function ceStoneChange(i,f,v){
@@ -4286,6 +4287,155 @@ function removeStoneDetailRow(i){
   renderStoneDetailRows();
 }
 
+
+// ── STONE LENGTH / WIDTH DROPDOWNS ───────────────────────────────────────────
+// Once a shape is chosen, clicking Length (or Width) opens a list of the sizes that exist for that stone type + shape:
+// the sizes in Masters → Stone Sizes, plus sizes already used on other products. Pick one, or just type a new size.
+// A size that is not in Stone Sizes yet is outlined in amber (its weight / price can't be found until it is added there).
+// Used by: product form stone table ('p'), size-variant stone table ('v'), quick-edit stone editor ('c').
+(function(){
+  const CTX = {
+    p:{ rows:()=>productStoneRows, change:'stoneDetailRowChanged', wid:'f-st-w-',   box:'f-stone-tbody' },
+    v:{ rows:()=>svmStoneRows,     change:'svmStoneRowChanged',    wid:'svm-st-w-', box:'svm-stone-tbody' },
+    c:{ rows:()=>cellEd.rows,      change:'ceStoneChange',         wid:'ce-st-w-',  box:'ce-body' },
+  };
+  const num = v => { const n=parseFloat(v); return isFinite(n)?n:null; };
+  const fmt = n => String(Math.round(n*1000)/1000);
+  let pop=null, cur=null, typed=false, active=-1, closeT=null;
+
+  const st=document.createElement('style');
+  st.textContent=`#szc-pop{position:fixed;z-index:100000;display:none;min-width:160px;max-height:260px;overflow-y:auto;background:var(--surface,#fff);border:1px solid var(--border,#ddd);border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.2);font-size:12px}
+  .szc-h{padding:7px 10px;color:var(--text-muted);font-size:11px;border-bottom:1px solid var(--border)}
+  .szc-i{padding:7px 10px;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .szc-i.on,.szc-i:hover{background:var(--surface2)}
+  .szc-i b{font-weight:600}.szc-s{color:var(--text-muted);font-size:11px;white-space:nowrap}
+  .szc-add{border-top:1px solid var(--border);color:var(--accent)}
+  .szc-new{border-color:#d9a21b !important;background:rgba(217,162,27,.09) !important}`;
+  document.head.appendChild(st);
+
+  function getPop(){
+    if(pop) return pop;
+    pop=document.createElement('div'); pop.id='szc-pop';
+    pop.addEventListener('mousedown',e=>e.preventDefault());           // keep the input focused while clicking an item
+    pop.addEventListener('click',e=>{ const it=e.target.closest('.szc-i'); if(it) pick(it.dataset.v); });
+    document.body.appendChild(pop);
+    window.addEventListener('scroll',e=>{ if(pop.style.display==='block' && !pop.contains(e.target)) close(); },true);
+    window.addEventListener('resize',close);
+    return pop;
+  }
+  const rowOf = el => { const c=CTX[el.dataset.szc]; return c ? c.rows()[+el.dataset.i] : null; };
+
+  // Sizes known for this row's stone type + shape
+  function sizeSets(r){
+    const shape=String(r.shape||'').toLowerCase(), type=r.stone_type||'';
+    let master=(typeof allDiamonds!=='undefined'?allDiamonds:[]).filter(d=>String(d.shape||'').toLowerCase()===shape && num(d.mm_length)!=null);
+    try{
+      const cat=VJ_STONE.categoryOf(type);
+      const m2=master.filter(d=>{ const dc=VJ_STONE.rowCategory(d), dt=VJ_STONE.rowType(d); return (!cat||!dc||dc===cat) && (!type||!dt||dt===type); });
+      if(m2.length) master=m2;
+    }catch(e){}
+    master=master.map(d=>({l:num(d.mm_length), w:num(d.mm_width)!=null?num(d.mm_width):num(d.mm_length)}));
+    let used=[];
+    try{ used=(typeof allProducts!=='undefined'?allProducts:[]).flatMap(p=>p.product_stones||[])
+      .filter(x=>String(x.shape||'').toLowerCase()===shape && (!type||!x.stone_type||x.stone_type===type) && num(x.length_mm)!=null)
+      .map(x=>({l:num(x.length_mm), w:num(x.width_mm)!=null?num(x.width_mm):num(x.length_mm)})); }catch(e){}
+    return {master,used};
+  }
+  function options(el){
+    const r=rowOf(el), f=el.dataset.f;
+    if(!r||!r.shape) return {items:[],msg:'Select a shape first'};
+    const {master,used}=sizeSets(r), key=f==='length_mm'?'l':'w', other=f==='length_mm'?'w':'l';
+    let m=master, u=used;
+    if(f==='width_mm'){                                   // widths that go with the chosen length
+      const L=num(r.length_mm);
+      if(L){ const m2=m.filter(x=>Math.abs(x.l-L)<0.005), u2=u.filter(x=>Math.abs(x.l-L)<0.005); if(m2.length||u2.length){ m=m2; u=u2; } }
+    }
+    const map=new Map();
+    m.forEach(x=>{ const k=fmt(x[key]); const e=map.get(k)||{v:k,n:x[key],src:'master',alts:new Set()}; e.alts.add(fmt(x[other])); map.set(k,e); });
+    u.forEach(x=>{ const k=fmt(x[key]); if(!map.has(k)) map.set(k,{v:k,n:x[key],src:'used',alts:new Set([fmt(x[other])])}); });
+    const items=[...map.values()].sort((a,b)=>a.n-b.n);
+    return {items,msg:items.length?'':'No sizes saved for this shape yet — type the size'};
+  }
+
+  function render(){
+    if(!cur) return;
+    const {items,msg}=options(cur), f=cur.dataset.f, val=cur.value.trim();
+    const shown = typed && val ? items.filter(i=>i.v.startsWith(val)||i.v.includes(val)) : items;
+    const isNew = val!=='' && num(val)!=null && !items.some(i=>num(i.v)===num(val));
+    let h='';
+    if(msg) h+=`<div class="szc-h">${msg}</div>`;
+    else h+=`<div class="szc-h">${f==='length_mm'?'Lengths':'Widths'} for ${esc(rowOf(cur).shape)} — pick one or type a new size</div>`;
+    h+=shown.map(i=>{
+      const sub=i.src==='used' ? 'used on other products'
+        : (f==='length_mm' && [...i.alts].some(a=>a!==i.v)) ? '× '+[...i.alts].filter(a=>a!==i.v).slice(0,3).join(' · ') : '';
+      return `<div class="szc-i${num(i.v)===num(val)?' on':''}" data-v="${esc(i.v)}"><b>${esc(i.v)} mm</b><span class="szc-s">${esc(sub)}</span></div>`;
+    }).join('');
+    if(isNew) h+=`<div class="szc-i szc-add" data-v="${esc(val)}"><b>＋ Use ${esc(val)} mm as a new size</b></div>`;
+    const P=getPop(); P.innerHTML=h; active=-1;
+    const rc=cur.getBoundingClientRect(), below=window.innerHeight-rc.bottom;
+    P.style.display='block'; P.style.minWidth=Math.max(rc.width,170)+'px'; P.style.left=Math.min(rc.left,window.innerWidth-P.offsetWidth-8)+'px';
+    P.style.top = (below<Math.min(P.offsetHeight,260)+8 && rc.top>below) ? Math.max(8,rc.top-P.offsetHeight-4)+'px' : (rc.bottom+4)+'px';
+    const on=P.querySelector('.szc-i.on'); if(on) on.scrollIntoView({block:'nearest'});
+  }
+  function close(){ if(pop) pop.style.display='none'; cur=null; }
+
+  function flagRow(ctx,i){
+    const c=CTX[ctx], r=c&&c.rows()[i]; if(!r) return;
+    const sel=f=>document.querySelector(`[data-szc="${ctx}"][data-i="${i}"][data-f="${f}"]`);
+    let bad=false;
+    try{ bad=!!(r.shape && num(r.length_mm)>0 && typeof stoneSizeMatch==='function' && !stoneSizeMatch(r)); }catch(e){}
+    ['length_mm','width_mm'].forEach(f=>{ const e=sel(f); if(!e) return; e.classList.toggle('szc-new',bad);
+      e.title=bad?'This size is not in Masters → Stone Sizes yet, so its weight and price cannot be found until it is added there.':''; });
+  }
+  function flagAll(ctx){ try{ CTX[ctx].rows().forEach((_,i)=>flagRow(ctx,i)); }catch(e){} }
+
+  function pick(v){
+    const el=cur; if(!el) return;
+    const ctx=el.dataset.szc, c=CTX[ctx], i=+el.dataset.i, f=el.dataset.f, r=rowOf(el), fn=window[c.change];
+    el.value=v; fn(i,f,v);
+    let focusW=false;
+    if(f==='length_mm'){                                   // let Stone Sizes decide the matching width
+      const L=num(v), ws=[...new Set(sizeSets(r).master.filter(x=>Math.abs(x.l-L)<0.005).map(x=>fmt(x.w)))];
+      const wEl=document.getElementById(c.wid+i), curW=num(r.width_mm);
+      if(ws.length && !(curW!=null && ws.includes(fmt(curW)))){
+        const nw = ws.length===1 ? ws[0] : '';
+        fn(i,'width_mm',nw); if(wEl) wEl.value=nw;
+        if(ws.length>1) focusW=true;
+      }
+    }
+    flagRow(ctx,i); close();
+    if(focusW){ const w=document.getElementById(c.wid+i); if(w) setTimeout(()=>w.focus(),0); }
+  }
+
+  // ── functions called from the inputs ──
+  window.szcOpen = el => { clearTimeout(closeT); cur=el; typed=false; render(); };
+  window.szcInput = el => { cur=el; typed=true; flagRow(el.dataset.szc,+el.dataset.i); render(); };
+  window.szcCloseSoon = () => { closeT=setTimeout(close,120); };
+  window.szcKey = (e,el) => {
+    if(e.key==='Escape'){ close(); return; }
+    if(e.key==='Tab'){ close(); return; }
+    if(!pop||pop.style.display!=='block'){ if(e.key==='ArrowDown'){ window.szcOpen(el); e.preventDefault(); } return; }
+    const its=[...pop.querySelectorAll('.szc-i')];
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault(); if(!its.length) return;
+      active=(active+(e.key==='ArrowDown'?1:-1)+its.length)%its.length;
+      its.forEach((x,k)=>x.style.background=k===active?'var(--surface2)':''); its[active].scrollIntoView({block:'nearest'});
+    } else if(e.key==='Enter' && active>=0){ e.preventDefault(); pick(its[active].dataset.v); }
+  };
+  window.szcFlagAll = flagAll;
+  // HTML for one Length / Width cell
+  window.szcField = (ctx,field,val,i,cls,style) =>
+    `<div style="position:relative"><input ${field==='width_mm'?`id="${CTX[ctx].wid}${i}" `:''}${cls?`class="${cls}" `:''}type="text" inputmode="decimal" autocomplete="off" data-szc="${ctx}" data-i="${i}" data-f="${field}" value="${esc(val)}" placeholder="0.00"
+      oninput="${CTX[ctx].change}(${i},'${field}',this.value);szcInput(this)" onfocus="szcOpen(this)" onclick="szcOpen(this)" onkeydown="szcKey(event,this)" onblur="szcCloseSoon()" style="${style||''}padding-right:20px;" />
+      <span style="position:absolute;right:7px;top:50%;transform:translateY(-50%);font-size:9px;color:var(--text-muted);pointer-events:none">▾</span></div>`;
+  // changing stone type / shape re-checks every row
+  document.addEventListener('change',e=>{
+    if(!e.target.matches||!e.target.matches('select')) return;
+    const box=e.target.closest('#f-stone-tbody,#svm-stone-tbody,#ce-body'); if(!box) return;
+    close(); flagAll(box.id==='f-stone-tbody'?'p':box.id==='svm-stone-tbody'?'v':'c');
+  });
+})();
+
 // ── STONE WEIGHT (from Masters → Stone Sizes) ─────────────────────────────
 // Finds the Stone Sizes row for this stone's type + shape + size (mm), then
 // total weight = pcs × that row's Avg Weight (ct).
@@ -4313,6 +4463,7 @@ function updateStoneWeights(){
     if(el){ el.textContent=fmtStoneCt(w.ct); el.title=w.why; el.style.color=w.ct==null?'var(--text-muted)':'var(--text)'; }
   });
   const t=document.getElementById('f-stone-total'); if(t) t.textContent=any?fmtStoneCt(total)+' ct':'—';
+  try{ szcFlagAll('p'); }catch(e){}
 }
 
 function stoneDetailRowChanged(i, field, val){
@@ -4339,6 +4490,7 @@ function renderStoneDetailRows(){
 
   const mkSel=(id,opts,val,field,i)=>`<select onchange="stoneDetailRowChanged(${i},'${field}',this.value)" style="width:100%;padding:6px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:12px;outline:none;">
     <option value="">—</option>${(val&&!opts.includes(val)?[...opts,val]:opts).map(o=>`<option value="${esc(o)}"${o===val?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  const INPSTYLE='width:100%;padding:6px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:12px;outline:none;';
   const mkTxt=(field,val,ph,i)=>`<input ${field==='width_mm'?`id="f-st-w-${i}" `:''}type="text" value="${esc(val)}" placeholder="${ph}" oninput="stoneDetailRowChanged(${i},'${field}',this.value)" style="width:100%;padding:6px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:12px;outline:none;" />`;
 
   tbody.innerHTML = productStoneRows.map((r,i)=>`<tr>
@@ -4346,8 +4498,8 @@ function renderStoneDetailRows(){
     <td style="padding:6px 8px">${mkSel('set'+i,settingTypes,r.setting_type,'setting_type',i)}</td>
     <td style="padding:6px 8px">${mkSel('sh'+i,shapes,r.shape,'shape',i)}</td>
     <td style="padding:6px 8px">${mkTxt('pcs',r.pcs,'0',i)}</td>
-    <td style="padding:6px 8px">${mkTxt('length_mm',r.length_mm,'0.00',i)}</td>
-    <td style="padding:6px 8px">${mkTxt('width_mm',r.width_mm,'0.00',i)}</td>
+    <td style="padding:6px 8px">${szcField('p','length_mm',r.length_mm,i,'',INPSTYLE)}</td>
+    <td style="padding:6px 8px">${szcField('p','width_mm',r.width_mm,i,'',INPSTYLE)}</td>
     <td id="f-st-wt-${i}" style="padding:6px 12px;text-align:right;font-size:12px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;">—</td>
     <td style="padding:6px 8px;text-align:center"><button onclick="removeStoneDetailRow(${i})" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:16px;padding:2px 6px;" title="Remove">×</button></td>
   </tr>`).join('') + `<tr><td colspan="6" style="padding:8px 12px;text-align:right;font-size:11px;letter-spacing:0.07em;text-transform:uppercase;color:var(--text-muted);border-top:1px solid var(--border);">Total stone weight</td><td id="f-stone-total" style="padding:8px 12px;text-align:right;font-size:12px;font-weight:700;border-top:1px solid var(--border);white-space:nowrap;">—</td><td style="border-top:1px solid var(--border)"></td></tr>`;
@@ -5687,6 +5839,7 @@ function svmRenderStoneRows(){
 
   const mkSel=(opts,val,field,i)=>`<select onchange="svmStoneRowChanged(${i},'${field}',this.value)" style="width:100%;padding:6px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:12px;outline:none;">
     <option value="">—</option>${(val&&!opts.includes(val)?[...opts,val]:opts).map(o=>`<option value="${esc(o)}"${o===val?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  const INPSTYLE='width:100%;padding:6px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:12px;outline:none;';
   const mkTxt=(field,val,ph,i)=>`<input ${field==='width_mm'?`id="svm-st-w-${i}" `:''}type="text" value="${esc(val)}" placeholder="${ph}" oninput="svmStoneRowChanged(${i},'${field}',this.value)" style="width:100%;padding:6px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:12px;outline:none;" />`;
 
   tbody.innerHTML = svmStoneRows.map((r,i)=>`<tr>
@@ -5694,10 +5847,11 @@ function svmRenderStoneRows(){
     <td style="padding:6px 8px">${mkSel(settingTypes,r.setting_type,'setting_type',i)}</td>
     <td style="padding:6px 8px">${mkSel(shapes,r.shape,'shape',i)}</td>
     <td style="padding:6px 8px">${mkTxt('pcs',r.pcs,'0',i)}</td>
-    <td style="padding:6px 8px">${mkTxt('length_mm',r.length_mm,'0.00',i)}</td>
-    <td style="padding:6px 8px">${mkTxt('width_mm',r.width_mm,'0.00',i)}</td>
+    <td style="padding:6px 8px">${szcField('v','length_mm',r.length_mm,i,'',INPSTYLE)}</td>
+    <td style="padding:6px 8px">${szcField('v','width_mm',r.width_mm,i,'',INPSTYLE)}</td>
     <td style="padding:6px 8px;text-align:center"><button onclick="svmRemoveStoneRow(${i})" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:16px;padding:2px 6px;" title="Remove">×</button></td>
   </tr>`).join('');
+  try{ szcFlagAll('v'); }catch(e){}
 }
 
 async function svmSaveVariant(){
