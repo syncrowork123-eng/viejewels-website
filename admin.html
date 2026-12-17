@@ -484,6 +484,24 @@
   .cd-meta{font-size:11px;color:var(--text-muted);margin-top:6px;}
   .cd-flags{font-size:11px;color:var(--danger);display:flex;flex-direction:column;gap:2px;}
   .cd-pager{text-align:center;margin-top:18px;}
+  .cd-brk-btn{margin-top:6px;padding:9px 12px;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;text-align:left;font-family:inherit;}
+  .cd-brk-btn:hover{background:var(--accent);color:#0f0f0f;}
+  .cdb h4{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:24px 0 8px;font-weight:700;}
+  .cdb-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+  .cdb-chips span{font-size:11px;padding:4px 10px;border:1px solid var(--border);border-radius:999px;background:var(--surface2);color:var(--text-muted);}
+  .cdb-chips b{color:var(--text);font-weight:600;}
+  .cdb .tw{overflow-x:auto;border:1px solid var(--border);border-radius:8px;}
+  .cdb table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  .cdb th{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);font-weight:700;background:var(--surface2);}
+  .cdb td,.cdb th{padding:7px 10px;text-align:right;vertical-align:top;border-top:1px solid var(--border);}
+  .cdb thead th{border-top:none;}
+  .cdb td:first-child,.cdb th:first-child{text-align:left;}
+  .cdb tr.t td{font-weight:700;background:var(--surface2);}
+  .cdb .f{display:block;font-size:11px;color:var(--text-muted);font-weight:400;margin-top:2px;white-space:normal;}
+  .cdb .bad{color:var(--danger);}
+  .cdb .pos{color:var(--success);} .cdb .neg{color:var(--danger);}
+  .cdb .note{font-size:11.5px;color:var(--text-muted);margin:8px 2px 0;line-height:1.6;}
+  .cdb-flags{margin-top:18px;padding:10px 14px;border:1px solid var(--danger);border-radius:8px;font-size:12px;color:var(--danger);}
 
   .labour-divider{display:flex;align-items:center;gap:10px;margin:6px 0 12px;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--text);}
   .lm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:0;}
@@ -2681,18 +2699,20 @@ function cdCalc(M, product, selectedMetal, dia, currency, mode){
   const metals = M.metals || [], diamSizes = M.diamSizes || [], stoneTypes = M.stones || [], labour = M.labour || [], labourCost = M.labourCost || [];
   const inrPerUSD = cdInrPerUsd(M), cur = currency || "USD";
   const flags = [];
+  const D = { stones: [], setting: [], making: null, metal: null };   // every step, for the Breakup window
 
   // 1. METAL: the same rate for sale and cost
-  let metalUSD = 0, netWeightG = 0;
+  let metalUSD = 0, netWeightG = 0, metalRec = null, metalField = "";
   if(selectedMetal && selectedMetal.quality){
     const q = selectedMetal.quality.toUpperCase();
-    const metalRec = metals.find(m => (m.quality || "").trim().toUpperCase() === q) || metals.find(m => (m.name || "").toUpperCase().includes(q));
+    metalRec = metals.find(m => (m.quality || "").trim().toUpperCase() === q) || metals.find(m => (m.name || "").toUpperCase().includes(q));
     const ql = selectedMetal.quality.toLowerCase();
-    if(ql.includes("18k")) netWeightG = Number(product.net_weight_18k || 0);
-    else if(ql.includes("14k")) netWeightG = Number(product.net_weight_14k || 0);
-    else if(ql.includes("10k")) netWeightG = Number(product.net_weight_10k || 0);
-    else if(ql.includes("925") || ql.includes("silver")) netWeightG = Number(product.net_weight_silver || 0);
+    if(ql.includes("18k")){ netWeightG = Number(product.net_weight_18k || 0); metalField = "net_weight_18k"; }
+    else if(ql.includes("14k")){ netWeightG = Number(product.net_weight_14k || 0); metalField = "net_weight_14k"; }
+    else if(ql.includes("10k")){ netWeightG = Number(product.net_weight_10k || 0); metalField = "net_weight_10k"; }
+    else if(ql.includes("925") || ql.includes("silver")){ netWeightG = Number(product.net_weight_silver || 0); metalField = "net_weight_silver"; }
     if(metalRec && metalRec.price_per_gram && netWeightG) metalUSD = Number(metalRec.price_per_gram) * netWeightG;
+    D.metal = { quality: selectedMetal.quality, field: metalField, netWeightG, rec: metalRec || null, perGramUSD: metalRec ? Number(metalRec.price_per_gram || 0) : 0, usd: metalUSD };
   }
 
   // 2. STONES: sale uses PRICE / ct, cost uses RATE / ct
@@ -2702,15 +2722,18 @@ function cdCalc(M, product, selectedMetal, dia, currency, mode){
     const pcs = Number(row.pcs || 0), lenMm = Number(row.length_mm || 0), widMm = Number(row.width_mm || 0);
     const shape = (row.shape || "").toLowerCase(), stoneType = row.stone_type || "";
     if(!pcs || !stoneType) return;
+    const sd = { stoneType, shape: row.shape || "", lenMm, widMm, pcs, setting: row.setting_type || "", size: null, avgWtCt: 0, totalWtCt: 0, sizeBasis: "", rec: null, perCt: 0, basis: cost ? "Rate / ct" : "Price / ct", lineINR: 0, issue: "" };
+    D.stones.push(sd);
     const rowIsDiamond = cdIsDiamondType(stoneType);
     let avgWtCt = 0, sizeBasis = "";
     const dimMatch = diamSizes.find(d => (d.shape || "").toLowerCase() === shape &&
       (lenMm ? Math.abs(Number(d.mm_length || 0) - lenMm) < 0.05 : true) &&
       (widMm ? Math.abs(Number(d.mm_width || 0) - widMm) < 0.05 : true));
-    if(dimMatch){ avgWtCt = Number(dimMatch.avg_weight_ct || 0); sizeBasis = dimMatch.size_basis || ""; }
+    if(dimMatch){ avgWtCt = Number(dimMatch.avg_weight_ct || 0); sizeBasis = dimMatch.size_basis || ""; sd.size = dimMatch; }
     const totalWtCt = pcs * avgWtCt;
+    sd.avgWtCt = avgWtCt; sd.totalWtCt = totalWtCt; sd.sizeBasis = sizeBasis;
     stoneCt += totalWtCt; if(rowIsDiamond) diamondCt += totalWtCt;
-    if(!totalWtCt){ flags.push("Stone size not found: " + stoneType + " " + (row.shape || "")); return; }
+    if(!totalWtCt){ sd.issue = "Size not found in Stone Sizes"; flags.push("Stone size not found: " + stoneType + " " + (row.shape || "")); return; }
 
     const selStoneType = rowIsDiamond ? (dia.stoneType || "").toLowerCase() : "";
     const lookupType = selStoneType || stoneType.toLowerCase();
@@ -2720,7 +2743,8 @@ function cdCalc(M, product, selectedMetal, dia, currency, mode){
         (!sizeBasis || (s.size_basis || "").toLowerCase() === sizeBasis.toLowerCase()) &&
         (!selColor || (s.color || "").toLowerCase() === selColor) && (!selQuality || (s.quality || "").toLowerCase() === selQuality))
       || stoneTypes.find(s => (s.type || "").toLowerCase() === lookupType && (s.shape || "").toLowerCase() === shape);
-    if(!stoneRec){ flags.push("No stone rate: " + stoneType + " " + (row.shape || "")); return; }
+    sd.rec = stoneRec || null; sd.lookupType = lookupType;
+    if(!stoneRec){ sd.issue = "No matching rate in Stone Types"; flags.push("No stone rate: " + stoneType + " " + (row.shape || "")); return; }
     let perCt;
     if(cost){
       perCt = Number(stoneRec.rate_inr || 0) || Number(stoneRec.rate_usd || 0) * inrPerUSD;       // Rate / ct
@@ -2730,6 +2754,7 @@ function cdCalc(M, product, selectedMetal, dia, currency, mode){
       perCt = Number(stoneRec.price_inr || stoneRec.rate_inr || 0);                                  // Price / ct (margin included)
     }
     stoneINR += totalWtCt * perCt;
+    sd.perCt = perCt; sd.lineINR = totalWtCt * perCt;
   });
 
   // 3. LABOUR
@@ -2744,11 +2769,13 @@ function cdCalc(M, product, selectedMetal, dia, currency, mode){
     const pcs = Number(row.pcs || 0), settingType = (row.setting_type || "").toLowerCase();
     if(!pcs || !settingType) return;
     const labRec = labour.find(l => stoneLabour(l) && (l.description || l.category || "").toLowerCase() === settingType);
-    if(!cost){ if(labRec) settingUSD += pcs * Number(labRec.charge || 0); return; }
-    if(!labRec) return;
+    const sg = { settingType: row.setting_type, pcs, matched: !!labRec, unitUSD: 0, lineUSD: 0, note: "" };
+    D.setting.push(sg);
+    if(!cost){ if(labRec){ sg.unitUSD = Number(labRec.charge || 0); sg.lineUSD = pcs * sg.unitUSD; settingUSD += sg.lineUSD; } else sg.note = "No selling charge found"; return; }
+    if(!labRec){ sg.note = "No selling charge found"; return; }
     const c = labourCost.find(x => x.ref_id === labRec.id);
-    if(!c){ if(Number(labRec.charge || 0) > 0) flags.push("Setting cost not set: " + row.setting_type); }   // nothing to flag when the selling charge is zero too
-    else settingUSD += pcs * Number(c.charge || 0);
+    if(!c){ sg.note = "Setting cost not set"; if(Number(labRec.charge || 0) > 0) flags.push("Setting cost not set: " + row.setting_type); }   // nothing to flag when the selling charge is zero too
+    else { sg.unitUSD = Number(c.charge || 0); sg.lineUSD = pcs * sg.unitUSD; settingUSD += sg.lineUSD; }
   });
 
   // selling making charge (identical to the website); also tells us whether making is charged at all
@@ -2770,6 +2797,8 @@ function cdCalc(M, product, selectedMetal, dia, currency, mode){
   if(!cost){
     const calc = sellRateUSD * netWeightG;
     makingUSD = calc > 0 ? Math.max(calc, sellMinUSD) : 0;
+    D.making = { metalWord, hasStones, netWeightG, rateUSD: sellRateUSD, minUSD: sellMinUSD, calcUSD: calc, usd: makingUSD,
+      rateKey: sRateInr ? sRateInr.category : (makingRateRec ? makingRateRec.category : ""), minKey: sMinInr ? sMinInr.category : (makingMinRec ? makingMinRec.category : "") };
   } else {
     const costRec = key => labourCost.find(c => c.category === key && (c.ref_id == null));
     const pick = (stoneKey, plainKey) => (!hasStones && costRec(plainKey)) || costRec(stoneKey);
@@ -2781,13 +2810,17 @@ function cdCalc(M, product, selectedMetal, dia, currency, mode){
     const minUSD = minRec ? Number(minRec.charge || 0) / inrPerUSD : 0;
     const calc = rateUSD * netWeightG;
     makingUSD = calc > 0 ? Math.max(calc, minUSD) : 0;
+    D.making = { metalWord, hasStones, netWeightG, rateUSD, minUSD, calcUSD: calc, usd: makingUSD, rateKey: rateRec ? rateRec.category : "", minKey: minRec ? minRec.category : "" };
   }
 
   // 4. TOTALS in the display currency, whole numbers; total = sum of the rounded lines (as the website shows it)
   const m = cdConvert(M, metalUSD, "USD", cur), s = cdConvert(M, stoneINR, "INR", cur), l = cdConvert(M, settingUSD + makingUSD, "USD", cur);
   const parts = { metal: Math.round(m.amount), stone: Math.round(s.amount), labour: Math.round(l.amount) };
+  D.fx = { inrPerUSD, currency: cur, symbol: m.symbol, rate: (M.currencies || []).find(c => c.code === cur) || null };
+  D.sums = { metalUSD, stoneINR, settingUSD, makingUSD };
+  D.conv = { metal: m.amount, stone: s.amount, labour: l.amount };
   return { mode, symbol: m.symbol, currency: cur, ...parts, total: parts.metal + parts.stone + parts.labour,
-           raw: m.amount + s.amount + l.amount, netWeightG, stoneCt, diamondCt, flags };
+           raw: m.amount + s.amount + l.amount, netWeightG, stoneCt, diamondCt, flags, detail: D };
 }
 
 // Picks the metal quality the way the website does: the selected one if the product has it, else its first available
@@ -2957,10 +2990,8 @@ function cdRender(){
   document.getElementById("cd-grid").innerHTML = shown.length ? shown.map(r => {
     const p = r.p, jc = (p.product_jewel_cats || [])[0] || {}, img = cdThumb(p);
     const cls = r.margin == null ? "" : (r.margin < 0 ? "neg" : "pos");
-    const brk = r.sale && r.cost ? '<table class="cd-brk"><tr><th></th><th>Sale</th><th>Cost</th></tr>' +
-      [["Metal", "metal"], ["Stones", "stone"], ["Labour", "labour"]].map(([l, k]) => '<tr><td>' + l + '</td><td>' + cdFmt(r.symbol, r.sale[k], cur) + '</td><td>' + cdFmt(r.symbol, r.cost[k], cur) + '</td></tr>').join("") +
-      '<tr class="t"><td>Total</td><td>' + cdFmt(r.symbol, r.sale.total, cur) + '</td><td>' + cdFmt(r.symbol, r.cost.total, cur) + '</td></tr></table>' +
-      '<div class="cd-meta">' + esc(r.pick.quality) + " · " + r.sale.netWeightG.toFixed(2) + " g metal" + (r.sale.stoneCt ? " · " + r.sale.stoneCt.toFixed(3) + " ct stones" : " · no stones") + '</div>' : '';
+    const brk = r.sale && r.cost ? '<div class="cd-meta">' + esc(r.pick.quality) + " · " + r.sale.netWeightG.toFixed(2) + " g metal" + (r.sale.stoneCt ? " · " + r.sale.stoneCt.toFixed(3) + " ct stones" : " · no stones") + '</div>' +
+      '<button type="button" class="cd-brk-btn" onclick="cdOpenBreakup(\'' + String(p.id).replace(/[^\w-]/g, "") + '\')">Breakup — see every detail &amp; calculation</button>' : '';
     return '<div class="cd-card' + (p.is_active === false ? " off" : "") + '">' +
       '<div class="cd-img">' + (img ? '<img src="' + esc(img) + '" loading="lazy" alt="">' : "") + '</div>' +
       '<div class="cd-body"><div class="cd-name">' + esc(p.name || "Untitled") + (p.is_active === false ? ' <span class="cd-off">INACTIVE</span>' : "") + '</div>' +
@@ -2968,12 +2999,127 @@ function cdRender(){
       '<div class="cd-prices"><div class="cd-pr"><span>SALE</span><b>' + cdFmt(r.symbol, r.saleTotal, cur) + '</b></div>' +
       '<div class="cd-pr cost"><span>COST</span><b>' + cdFmt(r.symbol, r.costTotal, cur) + '</b></div>' +
       '<div class="cd-pr ' + cls + '"><span>MARGIN</span><b>' + (r.margin == null ? "—" : cdFmt(r.symbol, r.margin, cur) + " · " + r.pct.toFixed(1) + "%") + '</b></div></div>' +
-      (brk ? '<details class="cd-details"><summary>Breakup</summary>' + brk + '</details>' : "") +
+      brk +
       (r.flags.length ? '<div class="cd-flags">' + r.flags.slice(0, 4).map(f => '<div>⚠ ' + esc(f) + '</div>').join("") + (r.flags.length > 4 ? '<div>+ ' + (r.flags.length - 4) + ' more</div>' : "") + '</div>' : "") +
       '</div></div>';
   }).join("") : '<p class="state-msg">No products match.</p>';
   document.getElementById("cd-pager").innerHTML = rows.length > shown.length ?
     '<button class="btn btn-sm" onclick="cdMore()">Show more (' + Math.min(24, rows.length - shown.length) + ' of ' + (rows.length - shown.length) + ' remaining)</button>' : "";
+}
+
+// ── COST DESK: the Breakup window — every detail and calculation behind one product's sale price and cost ──────────
+function cdSel(){
+  return { metalType: cdVal("cd-metal-type"), metalQuality: cdVal("cd-metal-quality"), stoneType: cdVal("cd-stone-type"), color: cdVal("cd-dia-color"), quality: cdVal("cd-dia-quality"), currency: cdVal("cd-currency") || "USD" };
+}
+function cdOpenBreakup(id){
+  if(!cdM) return;
+  const p = cdProducts.find(x => String(x.id).replace(/[^\w-]/g, "") === id); if(!p) return;
+  let m = document.getElementById("cd-brk-modal");
+  if(!m){
+    m = document.createElement("div"); m.id = "cd-brk-modal"; m.className = "modal-overlay";
+    m.innerHTML = '<div class="modal" style="max-width:1080px;width:100%;max-height:92vh"><div class="modal-header"><h2 id="cd-brk-title">Breakup</h2><button class="modal-close" id="cd-brk-x">×</button></div><div class="modal-body cdb" id="cd-brk-body"></div></div>';
+    document.body.appendChild(m);
+    m.addEventListener("click", e => { if(e.target === m || e.target.id === "cd-brk-x") m.classList.remove("open"); });
+    document.addEventListener("keydown", e => { if(e.key === "Escape") m.classList.remove("open"); });
+  }
+  const sel = cdSel(), r = cdCompute(p, sel);
+  document.getElementById("cd-brk-title").textContent = "Breakup — " + (p.name || "Untitled") + (p.sku ? " · " + p.sku : "");
+  document.getElementById("cd-brk-body").innerHTML = cdBreakupHtml(r, sel);
+  m.classList.add("open"); document.getElementById("cd-brk-body").scrollTop = 0;
+}
+function cdBreakupHtml(r, sel){
+  const p = r.p, cur = sel.currency, sym = r.symbol;
+  const nf = (n, d) => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: d == null ? 2 : d, maximumFractionDigits: d == null ? 2 : d });
+  const usd = (n, d) => "$ " + nf(n, d), inr = n => "₹ " + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const cu = (n, d) => sym + " " + nf(n, d);
+  const g = n => nf(n, 3) + " g";
+  const f = t => '<span class="f">' + t + '</span>';
+  const th = a => '<thead><tr>' + a.map(x => '<th>' + x + '</th>').join("") + '</tr></thead>';
+  const head = '<div><b>' + esc(p.name || "Untitled") + '</b> <span style="color:var(--text-muted)">' + esc([p.sku, (p.product_jewel_cats || [])[0] && p.product_jewel_cats[0].jewel_type].filter(Boolean).join(" · ")) + '</span></div>';
+  if(!r.sale || !r.cost){
+    return head + '<p class="note" style="font-size:13px;margin-top:14px">No calculation to show: ' + (r.fixed
+      ? 'this product has no metal weight for the selected metal, so the website shows the <b>fixed price saved on the product</b>: <b>' + cu(r.saleTotal, 0) + '</b>. There is no cost to work out.'
+      : 'this product has no net weight for <b>' + esc(sel.metalQuality || "the selected metal") + '</b>, and no fixed price is saved either.') + '</p>' +
+      (r.flags.length ? '<div class="cdb-flags">' + r.flags.map(x => '<div>⚠ ' + esc(x) + '</div>').join("") + '</div>' : "");
+  }
+  const S = r.sale.detail, C = r.cost.detail, fx = S.fx, inrPer = fx.inrPerUSD;
+  const rec = fx.rate;
+  const chips = [
+    ["Metal", r.pick.quality + " · " + g(S.metal ? S.metal.netWeightG : 0)],
+    ["Diamond", [sel.stoneType, sel.color, sel.quality].filter(Boolean).join(" · ") || "as saved on product"],
+    ["Currency", cur],
+    ["Exchange", "1 USD = ₹ " + nf(inrPer, 2)],
+  ];
+  if(cur !== "USD" && cur !== "INR" && rec) chips.push(["Display rate", "1 " + cur + " = ₹ " + nf(rec.rate_to_inr, 4)]);
+  let h = head + '<div class="cdb-chips">' + chips.map(c => '<span>' + c[0] + ': <b>' + esc(c[1]) + '</b></span>').join("") + '</div>';
+
+  // ── Summary
+  const mc = r.margin == null ? "" : (r.margin < 0 ? "neg" : "pos");
+  h += '<h4>Summary</h4><div class="tw"><table>' + th(["", "Sale price", "Your cost", "Margin"]) + '<tbody>' +
+    [["Metal", "metal"], ["Stones", "stone"], ["Labour", "labour"]].map(([l, k]) => '<tr><td>' + l + '</td><td>' + cu(r.sale[k], 0) + '</td><td>' + cu(r.cost[k], 0) + '</td><td>' + cu(r.sale[k] - r.cost[k], 0) + '</td></tr>').join("") +
+    '<tr class="t"><td>Total</td><td>' + cu(r.sale.total, 0) + '</td><td>' + cu(r.cost.total, 0) + '</td><td class="' + mc + '">' + cu(r.margin, 0) + (r.pct != null ? " · " + r.pct.toFixed(1) + "%" : "") + '</td></tr></tbody></table></div>' +
+    '<p class="note">Margin = Sale − Cost = ' + cu(r.sale.total, 0) + ' − ' + cu(r.cost.total, 0) + ' = ' + cu(r.margin, 0) + (r.pct != null ? '. Margin % = Margin ÷ Sale × 100 = ' + nf(r.margin, 0) + ' ÷ ' + nf(r.sale.total, 0) + ' × 100 = ' + r.pct.toFixed(2) + '%.' : '.') + '</p>';
+
+  // ── 1. Metal
+  const mt = S.metal;
+  h += '<h4>1 · Metal <span style="text-transform:none;letter-spacing:0;font-weight:400;color:var(--text-muted)">(same rate for sale and cost)</span></h4><div class="tw"><table><tbody>' +
+    '<tr><td>Quality chosen</td><td>' + esc(mt ? mt.quality : "—") + '</td></tr>' +
+    '<tr><td>Net weight of metal' + f('saved on the product (' + esc(mt ? mt.field : "") + ')') + '</td><td>' + g(mt ? mt.netWeightG : 0) + '</td></tr>' +
+    '<tr><td>Rate per gram' + f('Masters → Metals: ' + esc(mt && mt.rec ? [mt.rec.name, mt.rec.quality].filter(Boolean).join(" · ") : "no matching metal rate found")) + '</td><td>' + usd(mt ? mt.perGramUSD : 0, 4) + '</td></tr>' +
+    '<tr class="t"><td>Metal value' + f(g(mt ? mt.netWeightG : 0) + ' × ' + usd(mt ? mt.perGramUSD : 0, 4) + ' per g') + '</td><td>' + usd(mt ? mt.usd : 0) + '</td></tr></tbody></table></div>';
+
+  // ── 2. Stones
+  h += '<h4>2 · Stones <span style="text-transform:none;letter-spacing:0;font-weight:400;color:var(--text-muted)">(sale uses Price / ct, cost uses Rate / ct)</span></h4>';
+  if(!S.stones.length) h += '<p class="note">No stones on this product.</p>';
+  else {
+    h += '<div class="tw"><table>' + th(["Stone", "Size (mm)", "Pcs", "Weight", "Rate row used", "Sale — Price / ct", "Cost — Rate / ct"]) + '<tbody>' +
+      S.stones.map((a, i) => {
+        const c = C.stones[i] || {}, z = a.size, rr = a.rec;
+        const size = (a.lenMm || a.widMm) ? (a.lenMm ? nf(a.lenMm, 2) : "—") + " × " + (a.widMm ? nf(a.widMm, 2) : "—") : "—";
+        const wt = a.totalWtCt ? nf(a.totalWtCt, 4) + " ct" + f(a.pcs + ' pcs × ' + nf(a.avgWtCt, 4) + ' ct each' + (z ? ' (Stone Sizes: ' + nf(z.mm_length, 2) + ' × ' + nf(z.mm_width, 2) + ' mm)' : '')) : '<span class="bad">' + esc(a.issue || "—") + '</span>';
+        const rate = rr ? esc([rr.type, rr.shape, rr.color, rr.quality, a.sizeBasis].filter(Boolean).join(" · ")) + f('Masters → Stone Types') : (a.totalWtCt ? '<span class="bad">' + esc(a.issue || "No rate found") + '</span>' : "—");
+        const sale = a.perCt ? inr(a.perCt) + ' / ct' + f(nf(a.totalWtCt, 4) + ' ct × ' + inr(a.perCt) + ' = <b>' + inr(a.lineINR) + '</b>') : (a.totalWtCt && rr ? inr(0) : "—");
+        const cost = c.perCt ? inr(c.perCt) + ' / ct' + f(nf(c.totalWtCt, 4) + ' ct × ' + inr(c.perCt) + ' = <b>' + inr(c.lineINR) + '</b>') : (c.totalWtCt && c.rec ? inr(0) : "—");
+        return '<tr><td>' + esc(a.stoneType) + ' ' + esc(a.shape) + (a.setting ? f('setting: ' + esc(a.setting)) : "") + '</td><td>' + size + '</td><td>' + a.pcs + '</td><td>' + wt + '</td><td>' + rate + '</td><td>' + sale + '</td><td>' + cost + '</td></tr>';
+      }).join("") +
+      '<tr class="t"><td colspan="3">Total stones</td><td>' + nf(r.sale.stoneCt, 4) + ' ct</td><td></td><td>' + inr(S.sums.stoneINR) + '</td><td>' + inr(C.sums.stoneINR) + '</td></tr></tbody></table></div>' +
+      '<p class="note">Stone weight = pieces × average weight of that size (Masters → Stone Sizes). The rate row is matched on stone type, shape, size basis' + (sel.color || sel.quality ? ', and your selected diamond colour / quality' : '') + '. Stone values are held in rupees, then converted to ' + esc(cur) + ' in step 4.</p>';
+  }
+
+  // ── 3. Labour
+  h += '<h4>3 · Labour <span style="text-transform:none;letter-spacing:0;font-weight:400;color:var(--text-muted)">(sale uses selling rates, cost uses the backend cost rates)</span></h4>';
+  if(S.setting.length){
+    h += '<div class="tw"><table>' + th(["Setting", "Pcs", "Sale — per piece", "Sale — amount", "Cost — per piece", "Cost — amount"]) + '<tbody>' +
+      S.setting.map((a, i) => { const c = C.setting[i] || {};
+        return '<tr><td>' + esc(a.settingType) + (a.note || c.note ? f('<span class="bad">' + esc(a.note || c.note) + '</span>') : "") + '</td><td>' + a.pcs + '</td><td>' + usd(a.unitUSD) + '</td><td>' + usd(a.lineUSD) + '</td><td>' + usd(c.unitUSD) + '</td><td>' + usd(c.lineUSD) + '</td></tr>'; }).join("") +
+      '<tr class="t"><td colspan="3">Setting charges</td><td>' + usd(S.sums.settingUSD) + '</td><td></td><td>' + usd(C.sums.settingUSD) + '</td></tr></tbody></table></div>';
+  } else h += '<p class="note" style="margin-top:0">No setting charges (no stones with a setting type).</p>';
+  const ms = S.making, mcst = C.making;
+  if(ms && mcst){
+    const wordCap = ms.metalWord.charAt(0).toUpperCase() + ms.metalWord.slice(1);
+    h += '<div class="tw" style="margin-top:12px"><table>' + th(["Making charge (" + wordCap + ", " + (ms.hasStones ? "with stones" : "plain metal") + ")", "Sale", "Cost"]) + '<tbody>' +
+      '<tr><td>Net weight of metal</td><td>' + g(ms.netWeightG) + '</td><td>' + g(mcst.netWeightG) + '</td></tr>' +
+      '<tr><td>Rate per gram</td><td>' + usd(ms.rateUSD, 4) + f('≈ ' + inr(ms.rateUSD * inrPer)) + '</td><td>' + usd(mcst.rateUSD, 4) + f('≈ ' + inr(mcst.rateUSD * inrPer)) + '</td></tr>' +
+      '<tr><td>Weight × rate</td><td>' + usd(ms.calcUSD) + f(g(ms.netWeightG) + ' × ' + usd(ms.rateUSD, 4)) + '</td><td>' + usd(mcst.calcUSD) + f(g(mcst.netWeightG) + ' × ' + usd(mcst.rateUSD, 4)) + '</td></tr>' +
+      '<tr><td>Minimum making charge</td><td>' + usd(ms.minUSD) + '</td><td>' + usd(mcst.minUSD) + '</td></tr>' +
+      '<tr class="t"><td>Making charge applied' + f('the higher of (weight × rate) and the minimum') + '</td><td>' + usd(ms.usd) + '</td><td>' + usd(mcst.usd) + '</td></tr></tbody></table></div>';
+    if(!mcst.rateKey && (ms.rateUSD > 0 || ms.minUSD > 0)) h += '<p class="note bad">No making cost rate is set for this metal, so the cost side shows 0 making. Set it in Masters → Labour Cost.</p>';
+  }
+  h += '<div class="tw" style="margin-top:12px"><table><tbody><tr class="t"><td>Total labour' + f('setting charges + making charge') + '</td><td>Sale ' + usd(S.sums.settingUSD + S.sums.makingUSD) + '</td><td>Cost ' + usd(C.sums.settingUSD + C.sums.makingUSD) + '</td></tr></tbody></table></div>';
+
+  // ── 4. Totals and currency
+  const row = (label, baseS, baseC, exS, exC, shS, shC, how) => '<tr><td>' + label + (how ? f(how) : "") + '</td><td>' + baseS + '</td><td>' + exS + '</td><td>' + shS + '</td><td>' + baseC + '</td><td>' + exC + '</td><td>' + shC + '</td></tr>';
+  const toCur = (a, from) => from === "USD" ? (cur === "USD" ? "× 1" : cur === "INR" ? "× " + nf(inrPer, 2) : "× " + nf(inrPer, 2) + " ÷ " + nf(rec ? rec.rate_to_inr : 1, 4)) : (cur === "INR" ? "× 1" : cur === "USD" ? "÷ " + nf(inrPer, 2) : "÷ " + nf(rec ? rec.rate_to_inr : 1, 4));
+  h += '<h4>4 · Totals &amp; currency</h4><div class="tw"><table>' +
+    '<thead><tr><th rowspan="2"></th><th colspan="3" style="text-align:center">SALE</th><th colspan="3" style="text-align:center">COST</th></tr><tr><th>Worked out in</th><th>In ' + esc(cur) + '</th><th>Rounded</th><th>Worked out in</th><th>In ' + esc(cur) + '</th><th>Rounded</th></tr></thead><tbody>' +
+    row("Metal", usd(S.sums.metalUSD), usd(C.sums.metalUSD), cu(S.conv.metal), cu(C.conv.metal), cu(r.sale.metal, 0), cu(r.cost.metal, 0), 'USD ' + toCur(0, "USD")) +
+    row("Stones", inr(S.sums.stoneINR), inr(C.sums.stoneINR), cu(S.conv.stone), cu(C.conv.stone), cu(r.sale.stone, 0), cu(r.cost.stone, 0), 'INR ' + toCur(0, "INR")) +
+    row("Labour", usd(S.sums.settingUSD + S.sums.makingUSD), usd(C.sums.settingUSD + C.sums.makingUSD), cu(S.conv.labour), cu(C.conv.labour), cu(r.sale.labour, 0), cu(r.cost.labour, 0), 'USD ' + toCur(0, "USD")) +
+    '<tr class="t"><td>Total</td><td></td><td></td><td>' + cu(r.sale.total, 0) + '</td><td></td><td></td><td>' + cu(r.cost.total, 0) + '</td></tr></tbody></table></div>' +
+    '<p class="note">Each line is converted to ' + esc(cur) + ' and rounded to a whole number; the total is the sum of the rounded lines, exactly as the website shows it. Metal and labour rates are held in US dollars and stones in rupees, using 1 USD = ₹ ' + nf(inrPer, 2) + (cur !== "USD" && cur !== "INR" && rec ? '; ' + esc(cur) + ' uses ₹ ' + nf(rec.rate_to_inr, 4) + ' per 1 ' + esc(cur) : '') + '.</p>';
+
+  if(r.flags.length) h += '<div class="cdb-flags"><b>Needs attention</b>' + r.flags.map(x => '<div>⚠ ' + esc(x) + '</div>').join("") + '</div>';
+  return h;
 }
 
 async function loadCustomers(){
